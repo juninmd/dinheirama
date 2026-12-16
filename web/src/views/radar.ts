@@ -74,18 +74,33 @@ export function createRadarView(): View {
     }
   }
 
-  function card(stock: RadarStock, rank: number): HTMLElement {
+  // cartões montados uma vez por radar: filtro e ordenação só reordenam e renumeram (sem recriar ~30 cartões a cada clique)
+  const cards = new Map<string, { el: HTMLElement; rank: HTMLElement }>()
+
+  function cardFor(stock: RadarStock, rank: number): HTMLElement {
+    let entry = cards.get(stock.ticker)
+    if (!entry) {
+      entry = card(stock)
+      cards.set(stock.ticker, entry)
+    }
+    entry.rank.textContent = String(rank)
+    entry.rank.setAttribute('aria-label', `Posição ${rank}`)
+    return entry.el
+  }
+
+  function card(stock: RadarStock): { el: HTMLElement; rank: HTMLElement } {
     const aT = actionTone(stock.action)
     const tone = signTone(stock.change)
     const bar = h('span', { class: `block h-full rounded-full ${BG_TONE[aT]}` })
     bar.style.width = `${Math.max(0, Math.min(100, stock.score))}%`
-    return h(
+    const rankEl = h('span', { class: 'inline-flex size-7 flex-none items-center justify-center rounded-full bg-surface-3 text-xs font-bold text-fg-2' })
+    const el = h(
       'article',
       { class: 'grid gap-3.5 rounded-lg border border-line bg-surface p-4 transition hover:border-brand-line hover:shadow-md' },
       h(
         'div',
         { class: 'flex items-center gap-2.5' },
-        h('span', { class: 'inline-flex size-[26px] flex-none items-center justify-center rounded-full bg-surface-3 text-xs font-bold text-fg-2', 'aria-label': `Posição ${rank}` }, String(rank)),
+        rankEl,
         h('a', { class: 'group grid min-w-0 flex-1 text-fg no-underline', href: hrefAnalyze(stock.ticker) }, h('strong', { class: 'text-lg tracking-[-0.01em] group-hover:text-brand' }, shortTicker(stock.ticker)), h('span', { class: 'truncate text-xs text-fg-3' }, stock.name && stock.name !== stock.ticker ? stock.name : 'Ação da B3')),
         pill(aT, ACTION_LABEL[stock.action]),
         watchToggle(stock.ticker)
@@ -100,6 +115,7 @@ export function createRadarView(): View {
         metric('Risco', RISK_LABEL[stock.risk], riskTone(stock.risk))
       )
     )
+    return { el, rank: rankEl }
   }
 
   function renderList(): void {
@@ -115,11 +131,12 @@ export function createRadarView(): View {
         if (!isNum(vb)) return -1
         return vb - va
       })
-    listHost.replaceChildren(...(rows.length > 0 ? rows.map((s, i) => card(s, i + 1)) : [h('p', { class: 'text-fg-2' }, 'Nenhuma ação neste filtro.')]))
+    listHost.replaceChildren(...(rows.length > 0 ? rows.map((s, i) => cardFor(s, i + 1)) : [h('p', { class: 'text-fg-2' }, 'Nenhuma ação neste filtro.')]))
   }
 
   function render(): void {
     if (!data) return
+    cards.clear()
     const list = data.portfolio
     const count = (a: Action): number => list.filter(s => s.action === a).length
     const best = [...list].sort((a, b) => b.score - a.score)[0]

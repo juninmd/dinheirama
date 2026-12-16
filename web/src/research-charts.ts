@@ -82,6 +82,7 @@ export function lineChart(spec: LineChartSpec): HTMLElement {
   const tooltip = createTooltip(plot)
   let drawnWidth = 0
   let cursor = -1
+  let overlayShown = false
   let overlay: { move(index: number): void; clear(): void } | null = null
 
   function draw(width: number): void {
@@ -174,6 +175,7 @@ export function lineChart(spec: LineChartSpec): HTMLElement {
       move(index: number): void {
         const i = Math.max(0, Math.min(n - 1, index))
         cursor = i
+        overlayShown = true
         const px = x(times[i] as number)
         cross.setAttribute('x1', String(px))
         cross.setAttribute('x2', String(px))
@@ -201,6 +203,7 @@ export function lineChart(spec: LineChartSpec): HTMLElement {
         tooltip.show(px, topY, rows)
       },
       clear(): void {
+        overlayShown = false
         layer.setAttribute('visibility', 'hidden')
         tooltip.hide()
       },
@@ -222,8 +225,22 @@ export function lineChart(spec: LineChartSpec): HTMLElement {
     return lo > 0 && Math.abs((times[lo - 1] as number) - target) < Math.abs((times[lo] as number) - target) ? lo - 1 : lo
   }
 
-  plot.addEventListener('pointermove', e => overlay?.move(indexAt(e.clientX)))
+  // um repinte por quadro no máximo, e só quando a data sob o cursor muda: cada move() recria o
+  // tooltip e mede a largura dele (layout forçado), o que a cada pointermove travava o scroll do gráfico
+  let pendingX: number | null = null
+  plot.addEventListener('pointermove', e => {
+    const scheduled = pendingX !== null
+    pendingX = e.clientX
+    if (scheduled) return
+    requestAnimationFrame(() => {
+      if (pendingX === null) return
+      const index = indexAt(pendingX)
+      pendingX = null
+      if (index !== cursor || !overlayShown) overlay?.move(index)
+    })
+  })
   plot.addEventListener('pointerleave', () => {
+    pendingX = null
     if (document.activeElement !== plot) overlay?.clear()
   })
   plot.addEventListener('focus', () => overlay?.move(cursor >= 0 ? cursor : lastIndexWithData()))

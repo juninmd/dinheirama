@@ -81,9 +81,12 @@ export function priceChart(points: PricePoint[]): HTMLElement {
   const surface = h('div', { class: 'chart-surface', tabindex: 0, role: 'img', 'aria-label': 'Use as setas para percorrer o histórico de preços' }, svg, tip)
 
   const first = points[0] as PricePoint
+  let shown = -1
   function show(i: number): void {
-    const p = points[Math.max(0, Math.min(points.length - 1, i))] as PricePoint
-    const px = x(points.indexOf(p))
+    const index = Math.max(0, Math.min(points.length - 1, i))
+    const p = points[index] as PricePoint
+    const px = x(index)
+    shown = index
     cursor.setAttribute('x1', String(px))
     cursor.setAttribute('x2', String(px))
     cursor.setAttribute('visibility', 'visible')
@@ -101,19 +104,32 @@ export function priceChart(points: PricePoint[]): HTMLElement {
     live.textContent = `${fmtDate(p.date)}: ${fmtBrl(p.close)}`
   }
   function hide(): void {
+    shown = -1
     cursor.setAttribute('visibility', 'hidden')
     dot.setAttribute('visibility', 'hidden')
     tip.hidden = true
   }
   let active = points.length - 1
+  // pointermove dispara bem mais que 60x/s (e a cada evento lia o layout logo depois de escrever no tooltip):
+  // junta os eventos num quadro só, lê o retângulo no início do quadro e só repinta quando o ponto muda.
+  let pendingX: number | null = null
   surface.addEventListener('pointermove', event => {
-    const rect = surface.getBoundingClientRect()
-    const ratio = ((event.clientX - rect.left) / rect.width) * W
-    active = Math.round(((ratio - pad.l) / (W - pad.l - pad.r)) * (points.length - 1))
-    active = Math.max(0, Math.min(points.length - 1, active))
-    show(active)
+    const scheduled = pendingX !== null
+    pendingX = event.clientX
+    if (scheduled) return
+    requestAnimationFrame(() => {
+      if (pendingX === null) return
+      const rect = surface.getBoundingClientRect()
+      const ratio = ((pendingX - rect.left) / rect.width) * W
+      pendingX = null
+      active = Math.max(0, Math.min(points.length - 1, Math.round(((ratio - pad.l) / (W - pad.l - pad.r)) * (points.length - 1))))
+      if (active !== shown) show(active)
+    })
   })
-  surface.addEventListener('pointerleave', hide)
+  surface.addEventListener('pointerleave', () => {
+    pendingX = null
+    hide()
+  })
   surface.addEventListener('blur', hide)
   surface.addEventListener('keydown', event => {
     const step = event.shiftKey ? 10 : 1
@@ -233,6 +249,6 @@ export function frontierChart(points: FrontierPoint[], marks: FrontierMark[]): H
     'figure',
     { class: 'relative min-w-0', role: 'group', 'aria-label': 'Fronteira de risco e retorno das carteiras simuladas' },
     svg,
-    h('figcaption', { class: 'mt-2.5 flex flex-wrap gap-x-[18px] gap-y-2 text-[0.8125rem] text-fg-2' }, ...marks.map(m => h('span', { class: 'inline-flex items-center gap-[7px]' }, h('span', { class: `size-[11px] rounded-full fp-${m.key}` }), m.label)), h('span', { class: 'inline-flex items-center gap-[7px]' }, h('span', { class: 'fp-all size-[11px] rounded-full' }), 'Carteiras simuladas'))
+    h('figcaption', { class: 'mt-2.5 flex flex-wrap gap-x-[18px] gap-y-2 text-xs text-fg-2' }, ...marks.map(m => h('span', { class: 'inline-flex items-center gap-[7px]' }, h('span', { class: `size-[11px] rounded-full fp-${m.key}` }), m.label)), h('span', { class: 'inline-flex items-center gap-[7px]' }, h('span', { class: 'fp-all size-[11px] rounded-full' }), 'Carteiras simuladas'))
   )
 }
