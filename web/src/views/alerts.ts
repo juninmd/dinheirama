@@ -170,7 +170,7 @@ export function createAlertsView(): View {
   }
 
   // ---- Lista de alertas ----------------------------------------------------
-  const listHost = h('div', { class: 'grid gap-2.5' }, skeleton(64), skeleton(64))
+  const listHost = h('div', { class: 'grid [&>.skeleton]:mb-2' }, skeleton(64), skeleton(64))
   const listCard = h('section', { class: 'card' }, sectionTitle('Alertas'), listHost)
 
   function alertRow(a: Alert): HTMLElement {
@@ -203,7 +203,7 @@ export function createAlertsView(): View {
     const lastChecked = a.lastCheckedValue !== null && a.lastCheckedValue !== undefined && a.lastCheckedValue !== '' ? (isNum(Number(a.lastCheckedValue)) && a.type !== 'ml_signal' ? fmtNum(Number(a.lastCheckedValue), 2) : String(a.lastCheckedValue)) : null
     return h(
       'article',
-      { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 rounded-md border border-line bg-surface-2 px-4 py-3.5 max-phone:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-phone:[&>.pill]:hidden${a.status === 'disabled' ? ' opacity-75' : ''}` },
+      { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 border-b border-line px-1 py-3.5 last:border-b-0 max-phone:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-phone:[&>.pill]:hidden${a.status === 'disabled' ? ' opacity-75' : ''}` },
       h('span', { class: 'inline-flex size-10 items-center justify-center rounded-md bg-brand-soft text-brand' }, icon(a.type === 'price' ? 'activity' : a.type === 'rsi' ? 'target' : 'sparkles', 20)),
       h(
         'div',

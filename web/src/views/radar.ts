@@ -26,7 +26,8 @@ const SORTS: Array<{ key: SortKey; label: string; get: (s: RadarStock) => number
 
 export function createRadarView(): View {
   const el = h('div', { class: STACK })
-  const runBtn = h('button', { type: 'button', class: 'btn btn-primary' }, icon('radar', 18), 'Gerar radar')
+  // a ação principal fica no estado vazio; o botão do cabeçalho só aparece (como secundário) depois do primeiro radar
+  const runBtn = h('button', { type: 'button', class: 'btn btn-secondary', hidden: true }, icon('refresh', 18), 'Atualizar')
   const out = h('div', { class: OUT })
   el.append(
     viewHeader({ title: 'Radar B3', subtitle: 'Ranking das ações monitoradas por score, com sinal do modelo, risco e impacto das notícias.', actions: [runBtn] }),
@@ -69,7 +70,7 @@ export function createRadarView(): View {
     } finally {
       busy = false
       setBusy(runBtn, false)
-      runBtn.replaceChildren(icon('refresh', 18), data ? 'Atualizar' : 'Gerar radar')
+      runBtn.hidden = !data
     }
   }
 

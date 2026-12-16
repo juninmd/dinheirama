@@ -25,7 +25,8 @@ type Answer = Action | 'revealed'
 
 export function createTrainingView(): View {
   const el = h('div', { class: STACK })
-  const newBtn = h('button', { type: 'button', class: 'btn btn-primary' }, icon('cap', 18), 'Novo treino')
+  // a ação principal fica no estado vazio; o botão do cabeçalho só aparece (como secundário) depois do primeiro treino
+  const newBtn = h('button', { type: 'button', class: 'btn btn-secondary', hidden: true }, icon('refresh', 18), 'Novo treino')
   const out = h('div', { class: OUT })
   el.append(
     viewHeader({ title: 'Treino de decisão', subtitle: 'Cenários reais do mercado de hoje. Decida primeiro, confira o raciocínio do modelo depois — a melhor forma de calibrar o seu critério.', actions: [newBtn] }),
@@ -68,7 +69,7 @@ export function createTrainingView(): View {
     } finally {
       busy = false
       setBusy(newBtn, false)
-      newBtn.replaceChildren(icon('refresh', 18), data ? 'Novo treino' : 'Começar treino')
+      newBtn.hidden = !data
     }
   }
 

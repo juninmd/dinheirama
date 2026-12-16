@@ -169,6 +169,12 @@
     @apply border-solid border-neg/35;
   }
 
+  /* dentro de um cartão o estado vazio/erro não ganha outra moldura (nada de caixa dentro de caixa) */
+  .card .empty,
+  .card .error-state {
+    @apply rounded-none border-0 bg-transparent px-2 py-8;
+  }
+
   .empty-icon {
     @apply mb-1.5 inline-flex size-[58px] items-center justify-center rounded-[18px] bg-brand-soft text-brand;
   }
