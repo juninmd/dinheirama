@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { serveStatic } from 'hono/bun'
+import { serveStatic } from '@hono/bun'
 import { cors } from 'hono/cors'
 import { z } from 'zod'
 import { compress } from 'hono/compress'
@@ -347,7 +347,7 @@ app.get('/api/history/:ticker', async (c) => {
 
 app.post('/api/analyze', async (c) => {
   try {
-    const body = await c.req.json()
+    const body = await c.req.json<{ ticker?: string; name?: string; thesis?: string }>()
     const ticker = normalizeAsset(body.ticker || '')
 
     if (!ticker) {
@@ -999,7 +999,7 @@ app.post('/api/alerts', async (c) => {
 app.put('/api/alerts/:id/toggle', async (c) => {
   try {
     const id = c.req.param('id')
-    const body = await c.req.json()
+    const body = await c.req.json<{ enable?: boolean }>()
     const { enable } = body
     const success = toggleAlert(id, enable !== false)
     return c.json({ success })
