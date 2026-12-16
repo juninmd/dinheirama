@@ -39,7 +39,7 @@ function navLink(item: NavItem, className: string, labelClass = ''): HTMLAnchorE
 }
 
 const GROUP_TITLE =
-  'px-3 pt-4 pb-1.5 text-[0.6875rem] font-bold tracking-[0.08em] text-fg-3 uppercase max-lg:mx-2 max-lg:my-2.5 max-lg:h-px max-lg:overflow-hidden max-lg:bg-line max-lg:p-0 max-lg:text-[0px]'
+  'px-3 pt-4 pb-1.5 text-xs font-semibold text-fg-3 max-lg:mx-2 max-lg:my-2.5 max-lg:h-px max-lg:overflow-hidden max-lg:bg-line max-lg:p-0 max-lg:text-[0px]'
 
 function buildNavigation(): void {
   const side = $('side-nav')

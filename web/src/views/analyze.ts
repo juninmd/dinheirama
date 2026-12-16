@@ -144,7 +144,7 @@ export function createAnalyzeView(): View {
       'section',
       { class: 'card' },
       h('h3', { class: 'card-label' }, 'Sinal do modelo'),
-      h('div', { class: 'flex items-center gap-5' }, scoreRing(data.score, actionT), h('div', { class: 'grid justify-items-start gap-2.5 [&_.pill]:px-3.5 [&_.pill]:py-1.5 [&_.pill]:text-[0.9375rem]' }, pill(actionT, ACTION_LABEL[data.action], { icon: data.action === 'buy' ? 'up' : data.action === 'sell' ? 'down' : 'activity' }), pill(riskTone(data.risk), `Risco ${RISK_LABEL[data.risk]}`, { icon: 'shield' }))),
+      h('div', { class: 'flex items-center gap-5' }, scoreRing(data.score, actionT), h('div', { class: 'grid justify-items-start gap-2.5 [&_.pill]:px-3.5 [&_.pill]:py-1.5 [&_.pill]:text-md' }, pill(actionT, ACTION_LABEL[data.action], { icon: data.action === 'buy' ? 'up' : data.action === 'sell' ? 'down' : 'activity' }), pill(riskTone(data.risk), `Risco ${RISK_LABEL[data.risk]}`, { icon: 'shield' }))),
       h('p', { class: 'card-note' }, 'Score de 0 a 100 que combina tendência, RSI, variação e notícias. É um ranking do modelo, não uma previsão.')
     )
 
@@ -164,7 +164,7 @@ export function createAnalyzeView(): View {
       { class: 'card' },
       h('h3', { class: 'card-label' }, 'Notícias e papers'),
       h('div', { class: BIG_METRIC }, pill(sentimentTone(impact.label), SENTIMENT_LABEL[impact.label]), h('span', { class: 'text-fg-2' }, `intensidade ${fmtNum(impact.score, 0)}`)),
-      h('p', { class: 'text-[0.9375rem] leading-normal text-fg-2' }, impact.summary || 'Sem resumo de impacto disponível.'),
+      h('p', { class: 'text-md leading-normal text-fg-2' }, impact.summary || 'Sem resumo de impacto disponível.'),
       h('a', { class: LINK_ARROW, href: hrefNews(ticker) }, 'Ver todas as fontes', icon('arrow', 16))
     )
 
@@ -190,7 +190,7 @@ export function createAnalyzeView(): View {
       sectionTitle('Sinais externos'),
       signals.length === 0
         ? h('p', { class: 'text-fg-2' }, 'Nenhum sinal externo configurado ou encontrado para este ativo.')
-        : h('ul', { class: 'grid gap-2.5' }, ...signals.map(sig => h('li', { class: 'grid gap-1 rounded-md bg-surface-2 px-3 py-2.5' }, h('span', { class: 'text-[0.6875rem] font-bold tracking-[0.06em] text-fg-3 uppercase' }, sig.source), sig.url ? linkOut(sig.url, sig.title, 'text-[0.9rem] leading-[1.4] text-fg hover:text-brand') : h('span', { class: 'text-[0.9rem] leading-[1.4]' }, sig.title))))
+        : h('ul', { class: 'grid gap-2.5' }, ...signals.map(sig => h('li', { class: 'grid gap-1 rounded-md bg-surface-2 px-3 py-2.5' }, h('span', { class: 'text-xs font-semibold text-fg-3' }, sig.source), sig.url ? linkOut(sig.url, sig.title, 'text-md leading-[1.4] text-fg hover:text-brand') : h('span', { class: 'text-md leading-[1.4]' }, sig.title))))
     )
 
     out.replaceChildren(head, h('div', { class: GRID_3 }, signalCard, rsiCard, newsCard), chartCard, h('div', { class: GRID_MAIN_SIDE }, analysis, signalsCard))

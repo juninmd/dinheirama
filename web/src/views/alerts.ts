@@ -141,7 +141,7 @@ export function createAlertsView(): View {
     'section',
     { class: 'card' },
     sectionTitle('Telegram'),
-    h('p', { class: 'text-[0.9375rem] leading-normal text-fg-2' }, 'Quando um alerta dispara, o aviso chega em tempo real no chat configurado no servidor.'),
+    h('p', { class: 'text-md leading-normal text-fg-2' }, 'Quando um alerta dispara, o aviso chega em tempo real no chat configurado no servidor.'),
     telegramStatus,
     h('p', { class: 'card-note' }, 'Defina ', h('code', null, 'TELEGRAM_BOT_TOKEN'), ' e ', h('code', null, 'TELEGRAM_CHAT_ID'), ' no ', h('code', null, '.env'), ' do backend.'),
     telegramBtn
@@ -209,7 +209,7 @@ export function createAlertsView(): View {
         'div',
         { class: 'grid min-w-0 gap-0.5' },
         h('strong', { class: 'font-bold [overflow-wrap:anywhere]' }, describeRule(a)),
-        h('span', { class: 'text-[0.8125rem] text-fg-3' }, TYPE_LABEL[a.type], ' · ', lastChecked ? `última leitura ${lastChecked}` : 'ainda não verificado', a.triggerCount > 0 ? ` · disparou ${a.triggerCount}×` : '', a.lastTriggeredAt ? ` (${relTime(a.lastTriggeredAt)})` : '')
+        h('span', { class: 'text-xs text-fg-3' }, TYPE_LABEL[a.type], ' · ', lastChecked ? `última leitura ${lastChecked}` : 'ainda não verificado', a.triggerCount > 0 ? ` · disparou ${a.triggerCount}×` : '', a.lastTriggeredAt ? ` (${relTime(a.lastTriggeredAt)})` : '')
       ),
       pill(tone, statusText),
       toggle,
@@ -255,7 +255,7 @@ export function createAlertsView(): View {
       }
       historyHost.replaceChildren(
         ...history.map(item =>
-          h('article', { class: 'grid gap-1.5 rounded-md bg-surface-2 px-3.5 py-3' }, h('div', { class: 'flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem]' }, h('strong', null, shortTicker(item.ticker)), pill('neutral', TYPE_LABEL[item.type] ?? item.type), h('time', { class: 'ml-auto text-fg-2', datetime: item.triggeredAt }, fmtDateTime(item.triggeredAt))), h('p', { class: 'text-[0.9rem] leading-normal whitespace-pre-line [overflow-wrap:anywhere]' }, stripTags(item.message)))
+          h('article', { class: 'grid gap-1.5 rounded-md bg-surface-2 px-3.5 py-3' }, h('div', { class: 'flex flex-wrap items-center gap-x-3 gap-y-2 text-xs' }, h('strong', null, shortTicker(item.ticker)), pill('neutral', TYPE_LABEL[item.type] ?? item.type), h('time', { class: 'ml-auto text-fg-2', datetime: item.triggeredAt }, fmtDateTime(item.triggeredAt))), h('p', { class: 'text-md leading-normal whitespace-pre-line [overflow-wrap:anywhere]' }, stripTags(item.message)))
         )
       )
     } catch (error) {

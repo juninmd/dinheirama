@@ -20,7 +20,7 @@ export const SEARCH_BAR = 'flex flex-wrap gap-2.5 max-xs:[&_.btn]:flex-[1_1_100%
 export const INPUT_GROW = 'w-auto min-w-0 flex-[1_1_220px]'
 export const CHIPS = 'mt-3.5 grid gap-2 empty:hidden'
 export const LINK_ARROW = 'mt-2.5 inline-flex items-center gap-1.5 text-sm font-semibold no-underline hover:underline'
-export const DISCLAIMER_INLINE = 'mt-4 flex items-start gap-2 border-t border-dashed border-line-strong pt-3.5 text-[0.8125rem] leading-[1.45] text-fg-3 [&_.icon]:mt-0.5 [&_.icon]:text-warn'
+export const DISCLAIMER_INLINE = 'mt-4 flex items-start gap-2 border-t border-dashed border-line-strong pt-3.5 text-xs leading-[1.45] text-fg-3 [&_.icon]:mt-0.5 [&_.icon]:text-warn'
 export const BIG_METRIC = 'flex flex-wrap items-baseline gap-2.5'
 export const SECTION_PAD = 'p-4'
 
@@ -28,7 +28,7 @@ export function pill(tone: Tone, content: Child, opts: { icon?: IconName; title?
   return h('span', { class: `pill pill-${tone}`, title: opts.title }, opts.icon ? icon(opts.icon, 14) : null, content)
 }
 
-export const EYEBROW = 'mb-1.5 text-xs font-bold tracking-[0.1em] text-brand uppercase'
+export const EYEBROW = 'mb-2 text-sm font-semibold text-brand'
 export const VIEW_TITLE = 'text-[clamp(1.5rem,1.15rem+1.2vw,2.125rem)] font-extrabold tracking-[-0.03em] outline-none'
 
 export function viewHeader(opts: { title: string; subtitle?: string; eyebrow?: string; actions?: Child[] }): HTMLElement {
@@ -47,7 +47,7 @@ export function viewHeader(opts: { title: string; subtitle?: string; eyebrow?: s
 }
 
 export function sectionTitle(text: string, aside?: Child): HTMLElement {
-  return h('div', { class: 'mb-3.5 flex items-center justify-between gap-3' }, h('h2', { class: 'text-[1.0625rem] font-bold' }, text), aside ?? null)
+  return h('div', { class: 'mb-3.5 flex items-center justify-between gap-3' }, h('h2', { class: 'text-lg font-bold' }, text), aside ?? null)
 }
 
 export function emptyState(opts: { icon: IconName; title: string; text?: string; action?: Child }): HTMLElement {

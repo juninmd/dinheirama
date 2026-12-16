@@ -8,7 +8,7 @@ import { icon } from '../ui/icons'
 import { toast } from '../ui/toast'
 
 // classes completas (o Tailwind só gera o que aparece literalmente no código)
-const DOT_BASE = 'size-9 rounded-full border border-line-strong bg-surface-2 text-[0.8125rem] font-bold text-fg-2 transition hover:scale-[1.08]'
+const DOT_BASE = 'size-9 max-phone:size-11 rounded-full border border-line-strong bg-surface-2 text-xs font-bold text-fg-2 transition hover:scale-[1.08]'
 const DOT_STATE: Record<string, string> = {
   todo: '',
   current: 'border-2 border-brand bg-brand-soft text-brand',
@@ -17,7 +17,7 @@ const DOT_STATE: Record<string, string> = {
   seen: 'border-info bg-info-soft text-info',
 }
 const CHOICE_BASE =
-  'relative grid justify-items-center gap-1.5 rounded-lg border-2 border-line-strong bg-surface-2 px-2.5 py-[18px] text-fg transition duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-brand-line disabled:opacity-55 max-xs:grid-flow-col max-xs:justify-center max-xs:p-3.5 [&_strong]:text-[1.0625rem]'
+  'relative grid justify-items-center gap-1.5 rounded-lg border-2 border-line-strong bg-surface-2 px-2.5 py-[18px] text-fg transition duration-150 enabled:hover:-translate-y-0.5 enabled:hover:border-brand-line disabled:opacity-55 max-xs:grid-flow-col max-xs:justify-center max-xs:p-3.5 [&_strong]:text-lg'
 const CHOICE_ICON: Record<Tone, string> = { pos: '[&_.icon]:text-pos', neg: '[&_.icon]:text-neg', warn: '[&_.icon]:text-warn', info: '[&_.icon]:text-info', neutral: '' }
 const FEEDBACK: Record<'pos' | 'warn' | 'info', string> = { pos: 'border-l-pos-solid bg-pos-soft', warn: 'border-l-warn-solid bg-warn-soft', info: 'border-l-info bg-info-soft' }
 
@@ -114,7 +114,7 @@ export function createTrainingView(): View {
         { type: 'button', class: `${CHOICE_BASE} ${CHOICE_ICON[actionTone(a)]}${chosen ? ' border-brand bg-brand-soft disabled:opacity-100' : ''}${expected ? ' border-dashed border-info disabled:opacity-100' : ''}`, disabled: answer !== undefined, 'aria-pressed': chosen ? 'true' : 'false', onClick: () => choose(drill, a) },
         icon(a === 'buy' ? 'up' : a === 'sell' ? 'down' : 'activity', 22),
         h('strong', null, ACTION_LABEL[a]),
-        expected ? h('span', { class: 'absolute -top-2.5 rounded-full border border-info bg-surface px-[9px] py-px text-[0.6875rem] font-bold text-info' }, 'modelo') : null
+        expected ? h('span', { class: 'absolute -top-2.5 rounded-full border border-info bg-surface px-[9px] py-px text-2xs font-bold text-info' }, 'modelo') : null
       )
     })
 
@@ -145,7 +145,7 @@ export function createTrainingView(): View {
         answer === undefined ? h('button', { type: 'button', class: 'btn btn-ghost', onClick: () => choose(drill, 'revealed') }, icon('info', 16), 'Ver a resposta sem escolher') : null,
         feedback
       ),
-      h('p', { class: 'text-[0.8125rem] text-fg-2' }, `Treino gerado ${relTime(data.generatedAt)} com ${data.source.tickersAnalyzed} ações · IA: ${data.source.aiSource}`)
+      h('p', { class: 'text-xs text-fg-2' }, `Treino gerado ${relTime(data.generatedAt)} com ${data.source.tickersAnalyzed} ações · IA: ${data.source.aiSource}`)
     )
     if (focusResult) document.getElementById('train-feedback')?.focus({ preventScroll: false })
   }

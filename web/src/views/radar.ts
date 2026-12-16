@@ -11,7 +11,7 @@ import { watchToggle } from '../ui/watch'
 const RADAR_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-3.5'
 
 function metric(label: string, value: string, tone: Tone): HTMLElement {
-  return h('div', null, h('dt', { class: 'text-[0.6875rem] text-fg-3' }, label), h('dd', { class: `text-[0.9375rem] font-bold tabular-nums ${TEXT_TONE[tone]}` }, value))
+  return h('div', null, h('dt', { class: 'text-xs text-fg-3' }, label), h('dd', { class: `text-md font-bold tabular-nums ${TEXT_TONE[tone]}` }, value))
 }
 
 type Filter = 'all' | Action
@@ -85,12 +85,12 @@ export function createRadarView(): View {
         'div',
         { class: 'flex items-center gap-2.5' },
         h('span', { class: 'inline-flex size-[26px] flex-none items-center justify-center rounded-full bg-surface-3 text-xs font-bold text-fg-2', 'aria-label': `Posição ${rank}` }, String(rank)),
-        h('a', { class: 'group grid min-w-0 flex-1 text-fg no-underline', href: hrefAnalyze(stock.ticker) }, h('strong', { class: 'text-[1.0625rem] tracking-[-0.01em] group-hover:text-brand' }, shortTicker(stock.ticker)), h('span', { class: 'truncate text-xs text-fg-3' }, stock.name && stock.name !== stock.ticker ? stock.name : 'Ação da B3')),
+        h('a', { class: 'group grid min-w-0 flex-1 text-fg no-underline', href: hrefAnalyze(stock.ticker) }, h('strong', { class: 'text-lg tracking-[-0.01em] group-hover:text-brand' }, shortTicker(stock.ticker)), h('span', { class: 'truncate text-xs text-fg-3' }, stock.name && stock.name !== stock.ticker ? stock.name : 'Ação da B3')),
         pill(aT, ACTION_LABEL[stock.action]),
         watchToggle(stock.ticker)
       ),
       h('div', { class: 'flex items-baseline justify-between gap-2' }, h('strong', { class: 'text-[1.375rem] tracking-[-0.02em] tabular-nums' }, fmtPrice(stock.price)), h('span', { class: `inline-flex items-center gap-1 text-sm font-semibold tabular-nums ${TEXT_TONE[tone]}` }, tone === 'pos' ? icon('up', 14) : tone === 'neg' ? icon('down', 14) : null, `${fmtChange(stock.change)} hoje`)),
-      h('div', { class: 'flex items-center gap-3' }, h('span', { class: 'min-w-[3.4rem] text-lg font-extrabold tabular-nums' }, `${Math.round(stock.score)}`, h('small', { class: 'text-[0.6875rem] font-semibold text-fg-3' }, '/100')), h('span', { class: 'h-2 flex-1 overflow-hidden rounded-full bg-surface-3', 'aria-hidden': 'true' }, bar)),
+      h('div', { class: 'flex items-center gap-3' }, h('span', { class: 'min-w-[3.4rem] text-lg font-extrabold tabular-nums' }, `${Math.round(stock.score)}`, h('small', { class: 'text-xs font-semibold text-fg-3' }, '/100')), h('span', { class: 'h-2 flex-1 overflow-hidden rounded-full bg-surface-3', 'aria-hidden': 'true' }, bar)),
       h(
         'dl',
         { class: 'grid grid-cols-3 gap-2 border-t border-line pt-3' },
@@ -147,7 +147,7 @@ export function createRadarView(): View {
         { value: 'sell', label: 'Vender', count: count('sell') },
       ],
     })
-    const sortSelect = h('select', { class: 'select min-h-[38px] w-auto', 'aria-label': 'Ordenar por' }, ...SORTS.map(s => h('option', { value: s.key, selected: s.key === sortKey }, s.label)))
+    const sortSelect = h('select', { class: 'select w-auto', 'aria-label': 'Ordenar por' }, ...SORTS.map(s => h('option', { value: s.key, selected: s.key === sortKey }, s.label)))
     sortSelect.addEventListener('change', () => {
       sortKey = sortSelect.value as SortKey
       renderList()
@@ -162,7 +162,7 @@ export function createRadarView(): View {
       h('p', { class: DISCLAIMER_INLINE }, icon('alert', 14), 'Leitura automática para estudo. Não é recomendação de investimento.')
     )
 
-    out.replaceChildren(tiles, h('div', { class: TOOLBAR }, filterControl.el, h('label', { class: 'inline-flex items-center gap-2.5 text-[0.8125rem] font-semibold text-fg-2' }, h('span', null, 'Ordenar'), sortSelect)), listHost, strategy)
+    out.replaceChildren(tiles, h('div', { class: TOOLBAR }, filterControl.el, h('label', { class: 'inline-flex items-center gap-2.5 text-xs font-semibold text-fg-2' }, h('span', null, 'Ordenar'), sortSelect)), listHost, strategy)
     renderList()
   }
 
