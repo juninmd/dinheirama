@@ -97,6 +97,9 @@ export const recents = {
 export type Theme = 'dark' | 'light'
 const THEME_KEY = 'darkMode'
 const themeListeners = new Set<(theme: Theme) => void>()
+// cor da barra do navegador: o mesmo valor do token --bg de cada tema em styles/theme.css (ler a variável
+// com getComputedStyle forçaria um cálculo de estilo síncrono antes da primeira pintura)
+const THEME_COLOR: Record<Theme, string> = { dark: '#080a0f', light: '#f3f5f9' }
 
 function savedTheme(): Theme | null {
   try {
@@ -119,7 +122,7 @@ export const theme = {
   },
   apply(next: Theme, persist = true): void {
     document.documentElement.setAttribute('data-theme', next)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#090b10' : '#f3f5f9')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[next])
     if (persist) {
       try {
         localStorage.setItem(THEME_KEY, next === 'dark' ? 'true' : 'false')
