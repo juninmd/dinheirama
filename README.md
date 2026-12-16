@@ -144,6 +144,8 @@ Menu lateral por objetivo (barra inferior no celular):
 
 `Ctrl/⌘ K` (ou `/`) abre a busca rápida: digite um ticker (`petr4` vira `PETR4.SA`) ou o nome de uma ferramenta. Toda tela tem URL própria (`#/analisar/PETR4.SA`, `#/quant/backtest`). O aviso de que o projeto é educacional fica fixo em todas as telas.
 
+O bundle inicial leva só a casca e o Início; as outras telas são chunks próprios, baixados na primeira visita, ao passar o mouse ou focar o item do menu, ou quando o navegador fica ocioso. Tipografia, cores e alvos de toque seguem os tokens de `web/src/styles/theme.css` (texto a partir de 13px, contraste AA nos dois temas, alvos de 44px no celular).
+
 ## API
 
 Referência completa de endpoints, cache e comportamento em [`core/README.md`](core/README.md). Principais rotas:
