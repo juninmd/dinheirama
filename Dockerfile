@@ -15,8 +15,11 @@ RUN bun run build
 FROM python:3.12-slim AS trainer
 WORKDIR /app
 
+# xgboost-cpu: o mesmo XGBoost 3.0.0 sem o suporte a GPU. O pacote `xgboost`
+# no Linux x86_64 puxa o nvidia-nccl-cu12 e a lib com CUDA, que o treino na
+# CPU nunca usa.
 RUN pip install --no-cache-dir \
-    xgboost==3.0.0 \
+    xgboost-cpu==3.0.0 \
     pandas==2.2.3 \
     numpy==2.2.4 \
     scikit-learn==1.6.1 \
@@ -31,9 +34,9 @@ ENTRYPOINT ["python3", "training/trainer.py"]
 FROM oven/bun:1-slim
 WORKDIR /app
 
-# Python para o subprocesso de treino (opcional). Fica antes do código para o layer ser reaproveitado do cache.
-RUN apt-get update && apt-get install -y --no-install-recommends python3 && \
-    rm -rf /var/lib/apt/lists/*
+# Sem python3 aqui: o treino roda na imagem `trainer` (CronJob), que tem
+# xgboost/pandas/numpy. O python3 puro deste estagio nao tinha essas libs, entao
+# o POST /api/training/retrain ja falhava com ModuleNotFoundError.
 
 # Dependências de produção primeiro: só reinstalam quando package.json/bun.lock mudam
 COPY core/package.json core/bun.lock ./
