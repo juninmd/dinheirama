@@ -15,15 +15,15 @@ RUN bun run build
 FROM python:3.12-slim AS trainer
 WORKDIR /app
 
-# xgboost-cpu: o mesmo XGBoost 3.0.0 sem o suporte a GPU. O pacote `xgboost`
+# xgboost-cpu: o mesmo XGBoost sem o suporte a GPU. O pacote `xgboost`
 # no Linux x86_64 puxa o nvidia-nccl-cu12 e a lib com CUDA, que o treino na
 # CPU nunca usa.
 RUN pip install --no-cache-dir \
-    xgboost-cpu==3.0.0 \
-    pandas==2.2.3 \
-    numpy==2.2.4 \
-    scikit-learn==1.6.1 \
-    onnx==1.22.0
+    xgboost-cpu==3.4.1 \
+    pandas==3.1.2 \
+    numpy==2.5.5 \
+    scikit-learn==1.10.0 \
+    onnx==1.23.2
 
 COPY core/training/trainer.py core/training/splits.py ./training/
 

@@ -11,22 +11,23 @@
     "train:all": "bun run collect && python3 training/trainer.py"
   },
   "devDependencies": {
-    "@types/bun": "^1.3.14",
-    "@types/node": "^26.1.1"
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12"
   },
   "peerDependencies": {
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   },
   "overrides": {
     "cross-spawn": "^7.1.1"
   },
   "dependencies": {
+    "@hono/bun": "^1.0.2",
     "@hono/zod-validator": "^0.9.1",
-    "hono": "^4.13.13",
-    "ollama": "^0.6.3",
-    "tough-cookie": "^6.0.2",
+    "hono": "^5.0.3",
+    "ollama": "^0.6.4",
+    "tough-cookie": "^6.1.1",
     "xgboost": "^1.1.0",
-    "yahoo-finance2": "^4.0.5",
+    "yahoo-finance2": "^4.0.6",
     "zod": "^4.6.7"
   }
 }
