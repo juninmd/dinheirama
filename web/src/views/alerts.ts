@@ -141,7 +141,7 @@ export function createAlertsView(): View {
     'section',
     { class: 'card' },
     sectionTitle('Telegram'),
-    h('p', { class: 'text-[0.9375rem] leading-normal text-fg-2' }, 'Quando um alerta dispara, o aviso chega em tempo real no chat configurado no servidor.'),
+    h('p', { class: 'text-md leading-normal text-fg-2' }, 'Quando um alerta dispara, o aviso chega em tempo real no chat configurado no servidor.'),
     telegramStatus,
     h('p', { class: 'card-note' }, 'Defina ', h('code', null, 'TELEGRAM_BOT_TOKEN'), ' e ', h('code', null, 'TELEGRAM_CHAT_ID'), ' no ', h('code', null, '.env'), ' do backend.'),
     telegramBtn
@@ -170,7 +170,7 @@ export function createAlertsView(): View {
   }
 
   // ---- Lista de alertas ----------------------------------------------------
-  const listHost = h('div', { class: 'grid gap-2.5' }, skeleton(64), skeleton(64))
+  const listHost = h('div', { class: 'grid [&>.skeleton]:mb-2' }, skeleton(64), skeleton(64))
   const listCard = h('section', { class: 'card' }, sectionTitle('Alertas'), listHost)
 
   function alertRow(a: Alert): HTMLElement {
@@ -203,13 +203,13 @@ export function createAlertsView(): View {
     const lastChecked = a.lastCheckedValue !== null && a.lastCheckedValue !== undefined && a.lastCheckedValue !== '' ? (isNum(Number(a.lastCheckedValue)) && a.type !== 'ml_signal' ? fmtNum(Number(a.lastCheckedValue), 2) : String(a.lastCheckedValue)) : null
     return h(
       'article',
-      { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 rounded-md border border-line bg-surface-2 px-4 py-3.5 max-phone:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-phone:[&>.pill]:hidden${a.status === 'disabled' ? ' opacity-75' : ''}` },
+      { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 border-b border-line px-1 py-3.5 last:border-b-0 max-phone:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-phone:[&>.pill]:hidden${a.status === 'disabled' ? ' opacity-75' : ''}` },
       h('span', { class: 'inline-flex size-10 items-center justify-center rounded-md bg-brand-soft text-brand' }, icon(a.type === 'price' ? 'activity' : a.type === 'rsi' ? 'target' : 'sparkles', 20)),
       h(
         'div',
         { class: 'grid min-w-0 gap-0.5' },
         h('strong', { class: 'font-bold [overflow-wrap:anywhere]' }, describeRule(a)),
-        h('span', { class: 'text-[0.8125rem] text-fg-3' }, TYPE_LABEL[a.type], ' · ', lastChecked ? `última leitura ${lastChecked}` : 'ainda não verificado', a.triggerCount > 0 ? ` · disparou ${a.triggerCount}×` : '', a.lastTriggeredAt ? ` (${relTime(a.lastTriggeredAt)})` : '')
+        h('span', { class: 'text-xs text-fg-3' }, TYPE_LABEL[a.type], ' · ', lastChecked ? `última leitura ${lastChecked}` : 'ainda não verificado', a.triggerCount > 0 ? ` · disparou ${a.triggerCount}×` : '', a.lastTriggeredAt ? ` (${relTime(a.lastTriggeredAt)})` : '')
       ),
       pill(tone, statusText),
       toggle,
@@ -255,7 +255,7 @@ export function createAlertsView(): View {
       }
       historyHost.replaceChildren(
         ...history.map(item =>
-          h('article', { class: 'grid gap-1.5 rounded-md bg-surface-2 px-3.5 py-3' }, h('div', { class: 'flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem]' }, h('strong', null, shortTicker(item.ticker)), pill('neutral', TYPE_LABEL[item.type] ?? item.type), h('time', { class: 'ml-auto text-fg-2', datetime: item.triggeredAt }, fmtDateTime(item.triggeredAt))), h('p', { class: 'text-[0.9rem] leading-normal whitespace-pre-line [overflow-wrap:anywhere]' }, stripTags(item.message)))
+          h('article', { class: 'grid gap-1.5 rounded-md bg-surface-2 px-3.5 py-3' }, h('div', { class: 'flex flex-wrap items-center gap-x-3 gap-y-2 text-xs' }, h('strong', null, shortTicker(item.ticker)), pill('neutral', TYPE_LABEL[item.type] ?? item.type), h('time', { class: 'ml-auto text-fg-2', datetime: item.triggeredAt }, fmtDateTime(item.triggeredAt))), h('p', { class: 'text-md leading-normal whitespace-pre-line [overflow-wrap:anywhere]' }, stripTags(item.message)))
         )
       )
     } catch (error) {

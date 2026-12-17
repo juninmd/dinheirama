@@ -48,7 +48,7 @@ export function createHomeView(): View {
   // ---- Hero com busca ------------------------------------------------------
   const input = tickerInput({ id: 'home-ticker', label: 'Código da ação', placeholder: 'Código da ação, ex.: PETR4', grow: true })
   const hint = h('p', { class: 'field-hint', role: 'status' })
-  input.className += ' min-h-14 rounded-lg px-[18px] text-[1.0625rem]'
+  input.className += ' min-h-14 rounded-lg px-[18px] text-lg'
   const form = h('form', { class: `${SEARCH_BAR} max-w-[680px]`, novalidate: true }, input, h('button', { type: 'submit', class: 'btn btn-primary btn-lg' }, icon('search', 20), 'Analisar'))
   const shortcuts = h('div', { class: CHIPS })
   form.addEventListener('submit', event => {
@@ -69,7 +69,7 @@ export function createHomeView(): View {
     { class: 'hero card relative overflow-hidden rounded-xl p-[clamp(24px,4vw,44px)]', 'aria-labelledby': 'hero-title' },
     h('p', { class: EYEBROW }, 'Radar 24h da B3'),
     h('h1', { class: 'view-title max-w-[18ch] text-[clamp(1.9rem,1.2rem+3vw,3.1rem)] leading-[1.05] font-extrabold tracking-[-0.03em] outline-none', id: 'hero-title', tabindex: -1 }, 'Entenda uma ação em segundos'),
-    h('p', { class: 'mt-3.5 mb-6 max-w-[58ch] text-[1.0625rem] text-fg-2' }, 'Score quantitativo, RSI, notícias e papers num só lugar — com as limitações sempre à vista. Projeto pessoal e educacional.'),
+    h('p', { class: 'mt-3.5 mb-6 max-w-[58ch] text-lg text-fg-2' }, 'Score quantitativo, RSI, notícias e papers num só lugar — com as limitações sempre à vista. Projeto pessoal e educacional.'),
     form,
     hint,
     shortcuts
@@ -78,12 +78,12 @@ export function createHomeView(): View {
   // ---- Watchlist -----------------------------------------------------------
   const watchHost = h('div', { class: 'grid gap-1' })
   const refreshBtn = h('button', { type: 'button', class: 'icon-btn', title: 'Atualizar cotações', 'aria-label': 'Atualizar cotações', onClick: () => renderWatchlist(true) }, icon('refresh', 18))
-  const watchCard = h('section', { class: 'card', 'aria-labelledby': 'watch-title' }, h('div', { class: 'mb-3.5 flex items-center justify-between gap-3' }, h('h2', { class: 'text-[1.0625rem] font-bold', id: 'watch-title' }, 'Minha watchlist'), refreshBtn), watchHost)
+  const watchCard = h('section', { class: 'card', 'aria-labelledby': 'watch-title' }, h('div', { class: 'mb-3.5 flex items-center justify-between gap-3' }, h('h2', { class: 'text-lg font-bold', id: 'watch-title' }, 'Minha watchlist'), refreshBtn), watchHost)
 
   function row(ticker: string): HTMLElement {
     const price = h('span', { class: 'text-right font-semibold tabular-nums' }, skeleton(14, 64))
     const change = h('span', { class: 'flex justify-end' }, skeleton(14, 48))
-    const name = h('span', { class: 'truncate text-[0.8125rem] text-fg-3' }, companyName(ticker) ?? 'Ação da B3')
+    const name = h('span', { class: 'truncate text-xs text-fg-3' }, companyName(ticker) ?? 'Ação da B3')
     const remove = h('button', { type: 'button', class: 'icon-btn icon-btn-sm', title: `Remover ${ticker}`, 'aria-label': `Remover ${ticker} da watchlist`, onClick: () => watchlist.remove(ticker) }, icon('x', 16))
     const link = h('a', { class: 'grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_92px_20px] items-center gap-3.5 rounded-md py-2.5 pr-1.5 pl-3 text-fg no-underline max-xs:grid-cols-[minmax(0,1fr)_auto_84px]', href: hrefAnalyze(ticker) }, h('span', { class: 'grid min-w-0' }, h('strong', { class: 'text-base tracking-[-0.01em]' }, shortTicker(ticker)), name), price, change, h('span', { class: 'inline-flex text-fg-3 transition group-hover:translate-x-0.5 group-hover:text-brand max-xs:hidden', 'aria-hidden': 'true' }, icon('chevron', 18)))
 
@@ -122,11 +122,11 @@ export function createHomeView(): View {
 
   // ---- Fontes de dados -----------------------------------------------------
   const sourcesHost = h('div', { class: 'grid gap-2' }, skeleton(18, '80%'), skeleton(18, '65%'), skeleton(18, '72%'))
-  const sourcesCard = h('section', { class: 'card', 'aria-labelledby': 'sources-title' }, h('div', { class: 'mb-3.5 flex items-center justify-between gap-3' }, h('h2', { class: 'text-[1.0625rem] font-bold', id: 'sources-title' }, 'Fontes e integrações')), sourcesHost)
+  const sourcesCard = h('section', { class: 'card', 'aria-labelledby': 'sources-title' }, h('div', { class: 'mb-3.5 flex items-center justify-between gap-3' }, h('h2', { class: 'text-lg font-bold', id: 'sources-title' }, 'Fontes e integrações')), sourcesHost)
   let sourcesAt = 0
 
   function sourceRow(ok: boolean, label: string, detail: string): HTMLElement {
-    return h('li', { class: 'grid grid-cols-[10px_1fr_auto] items-center gap-3 border-b border-line px-1 py-[9px] text-[0.9rem] last:border-b-0' }, h('span', { class: `size-[9px] rounded-full ${ok ? 'bg-pos-solid shadow-[0_0_0_4px_var(--pos-soft)]' : 'bg-fg-3 opacity-60'}`, 'aria-hidden': 'true' }), h('span', { class: 'font-semibold' }, label), h('span', { class: 'text-right text-[0.8125rem] text-fg-3' }, ok ? detail : 'não configurado'), h('span', { class: 'sr-only' }, ok ? 'ativo' : 'inativo'))
+    return h('li', { class: 'grid grid-cols-[10px_1fr_auto] items-center gap-3 border-b border-line px-1 py-[9px] text-md last:border-b-0' }, h('span', { class: `size-[9px] rounded-full ${ok ? 'bg-pos-solid shadow-[0_0_0_4px_var(--pos-soft)]' : 'bg-fg-3 opacity-60'}`, 'aria-hidden': 'true' }), h('span', { class: 'font-semibold' }, label), h('span', { class: 'text-right text-xs text-fg-3' }, ok ? detail : 'não configurado'), h('span', { class: 'sr-only' }, ok ? 'ativo' : 'inativo'))
   }
 
   async function loadSources(): Promise<void> {

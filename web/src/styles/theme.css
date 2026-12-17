@@ -20,10 +20,10 @@
   --line-strong: rgba(255, 255, 255, 0.16);
   --input-border: #667189;
 
-  /* texto (>= 4.5:1 sobre as superfícies) */
+  /* texto (>= 4.5:1 sobre todas as superfícies, inclusive surface-3 e os fundos suaves) */
   --text: #eef1f8;
   --text-2: #aab3c5;
-  --text-3: #8089a0;
+  --text-3: #9099b0;
 
   /* marca */
   --brand: #8f9cff;
@@ -85,7 +85,7 @@
 
   --text: #0f172a;
   --text-2: #475569;
-  --text-3: #64748b;
+  --text-3: #56627a;
 
   --brand: #4338ca;
   --brand-strong: #4f46e5;
@@ -174,6 +174,20 @@
 
 /* valores que não mudam entre temas */
 @theme {
+  /* escala tipográfica: nada de texto corrido abaixo de 13px (text-2xs, 12px, só em rótulos de eixo, atalhos e barra inferior) */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.55;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.45;
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;

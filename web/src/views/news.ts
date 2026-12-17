@@ -92,9 +92,9 @@ export function createNewsView(): View {
     return h(
       'article',
       { class: `grid gap-2 rounded-lg border border-l-4 border-line bg-surface px-[18px] py-4 ${NEWS_EDGE[item.impact]}` },
-      h('div', { class: 'flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem]' }, pill('neutral', KIND_LABEL[item.kind] ?? item.kind), h('span', { class: 'font-semibold text-fg-2' }, item.source), date && date !== '—' ? h('span', { class: 'text-fg-2' }, date) : null, h('span', { class: 'ml-auto' }, pill(sentimentTone(item.impact), SENTIMENT_LABEL[item.impact] ?? item.impact, { icon: item.impact === 'bullish' ? 'up' : item.impact === 'bearish' ? 'down' : undefined }))),
-      h('h3', { class: 'text-[1.0625rem] leading-[1.35] font-bold' }, item.url ? linkOut(item.url, item.title, 'text-fg no-underline hover:text-brand hover:underline') : item.title),
-      item.summary ? h('p', { class: 'line-clamp-3 text-[0.9rem] leading-[1.55] text-fg-2' }, item.summary) : null
+      h('div', { class: 'flex flex-wrap items-center gap-x-3 gap-y-2 text-xs' }, pill('neutral', KIND_LABEL[item.kind] ?? item.kind), h('span', { class: 'font-semibold text-fg-2' }, item.source), date && date !== '—' ? h('span', { class: 'text-fg-2' }, date) : null, h('span', { class: 'ml-auto' }, pill(sentimentTone(item.impact), SENTIMENT_LABEL[item.impact] ?? item.impact, { icon: item.impact === 'bullish' ? 'up' : item.impact === 'bearish' ? 'down' : undefined }))),
+      h('h3', { class: 'text-lg leading-[1.35] font-bold' }, item.url ? linkOut(item.url, item.title, 'text-fg no-underline hover:text-brand hover:underline') : item.title),
+      item.summary ? h('p', { class: 'line-clamp-3 text-md leading-[1.55] text-fg-2' }, item.summary) : null
     )
   }
 

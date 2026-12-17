@@ -176,7 +176,7 @@ export function createMonteCarloView(): View {
     )
 
     out.replaceChildren(
-      h('p', { class: 'flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-fg-3' }, icon('clock', 14), `${res.sims.toLocaleString('pt-BR')} simulações × ${res.candidates.toLocaleString('pt-BR')} carteiras · ${res.days} pregões · motor ${res.engine === 'gbm' ? 'browniano' : 'bootstrap'} · ${res.assets.length} ativos · gerado ${relTime(res.generatedAt)}`),
+      h('p', { class: 'flex flex-wrap items-center gap-1.5 text-xs text-fg-3' }, icon('clock', 14), `${res.sims.toLocaleString('pt-BR')} simulações × ${res.candidates.toLocaleString('pt-BR')} carteiras · ${res.days} pregões · motor ${res.engine === 'gbm' ? 'browniano' : 'bootstrap'} · ${res.assets.length} ativos · gerado ${relTime(res.generatedAt)}`),
       portfolios,
       h('div', { class: GRID_2 }, frontier, h('section', { class: 'card' }, sectionTitle('Como ler'), h('ul', { class: 'check-list' }, ...['P5/P95: em 90% dos cenários o resultado fica entre esses valores.', 'VaR/CVaR medem a perda nos 5% piores cenários — o risco de cauda.', 'Sharpe compara retorno e risco; maior costuma ser melhor, mas depende do período.', `Preço de referência: ${fmtBrl(res.perAsset[0]?.lastPrice)} (${shortTicker(res.perAsset[0]?.ticker ?? '')}) e demais últimos fechamentos.`].map(t => h('li', null, icon('info', 16), h('span', null, t)))), h('p', { class: DISCLAIMER_INLINE }, icon('alert', 14), 'Simulações dependem do histórico e de premissas; resultados passados não garantem o futuro.'))),
       assets

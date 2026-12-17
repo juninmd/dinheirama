@@ -1,14 +1,8 @@
 /* ==========================================================================
    Pesquisa quantitativa
    ========================================================================== */
-.quant-root [hidden] {
-  display: none !important;
-}
+/* [hidden] já vence qualquer display daqui: o preflight do Tailwind o declara com !important */
 
-.quant-root :focus-visible {
-  outline: 2px solid var(--brand-strong);
-  outline-offset: 2px;
-}
 
 .quant-lead {
   font-size: 0.9375rem;
@@ -100,7 +94,7 @@
 .quant-sub {
   display: block;
   max-width: 300px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.4;
   color: var(--text-subtle);
@@ -271,7 +265,7 @@
 .quant-badge {
   display: inline-block;
   padding: 0.125rem 0.5rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
@@ -303,7 +297,7 @@
 }
 
 .quant-stat-label {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--text-subtle);
 }
 
@@ -318,7 +312,7 @@
 .quant-stat-value.q-neg { color: var(--q-neg); }
 
 .quant-stat-hint {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--text-subtle);
 }
@@ -410,9 +404,9 @@
 .quant-weights { min-width: 520px; }
 .quant-journal { min-width: 760px; }
 
-.quant-score-cell {
+.quant-table .quant-score-cell {
   min-width: 96px;
-  text-align: left !important;
+  text-align: left;
 }
 
 .quant-score-num {
@@ -578,7 +572,7 @@
 }
 
 .q-grid { stroke: var(--viz-grid); stroke-width: 1; }
-.q-axis-text { fill: var(--text-subtle); font-family: inherit; font-size: 11px; }
+.q-axis-text { fill: var(--text-subtle); font-family: inherit; font-size: 12px; }
 .q-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .q-line-strategy { stroke: var(--viz-1); }
 .q-line-benchmark { stroke: var(--viz-2); }
@@ -607,7 +601,7 @@
 
 .quant-tooltip-date {
   margin-bottom: 0.25rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-2);
 }

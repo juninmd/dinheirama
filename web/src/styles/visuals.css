@@ -46,7 +46,7 @@
   }
 
   .score-center span {
-    @apply text-[0.6875rem] text-fg-3;
+    @apply text-2xs text-fg-3;
   }
 
   /* ---- Medidor de RSI ---- */
@@ -71,7 +71,7 @@
   }
 
   .meter-scale {
-    @apply flex justify-between text-[0.6875rem] text-fg-3;
+    @apply flex justify-between text-2xs text-fg-3;
   }
 
   /* ---- Gráficos SVG ---- */
@@ -82,7 +82,7 @@
   .chart-pos { color: var(--pos); }
   .chart-neg { color: var(--neg); }
   .chart-grid { stroke: var(--line); stroke-width: 1; }
-  .chart-axis { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart-axis { fill: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
   .chart-axis-title { font-weight: 600; }
   .chart-line { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
   .grad-top { stop-color: currentColor; stop-opacity: 0.3; }
@@ -95,7 +95,7 @@
   }
 
   .chart-tip {
-    @apply pointer-events-none absolute top-1.5 z-[3] grid min-w-32 -translate-x-1/2 gap-px rounded-md border border-line-strong bg-surface-3 px-[11px] py-[7px] text-[0.8125rem] shadow-md;
+    @apply pointer-events-none absolute top-1.5 z-[3] grid min-w-32 -translate-x-1/2 gap-px rounded-md border border-line-strong bg-surface-3 px-[11px] py-[7px] text-xs shadow-md;
   }
 
   .frontier .fp { fill: var(--text-3); opacity: 0.4; }
@@ -141,10 +141,10 @@
   }
 
   .band-label {
-    @apply absolute grid -translate-x-1/2 justify-items-center text-[0.8125rem] font-semibold tabular-nums;
+    @apply absolute grid -translate-x-1/2 justify-items-center text-xs font-semibold tabular-nums;
   }
 
   .band-label b {
-    @apply text-[0.6875rem] font-semibold text-fg-3;
+    @apply text-2xs font-semibold text-fg-3;
   }
 }

@@ -5,26 +5,53 @@ import { GROUPS, MOBILE_PRIMARY, NAV, TITLES, type NavItem } from './nav'
 import { type Route, type View, pathFor, parseRoute } from './router'
 import { theme } from './store'
 import { type IconName, icon } from './ui/icons'
+import { errorState, loadingPanel, skeleton } from './ui/components'
 import { createPalette } from './ui/palette'
 import { toast } from './ui/toast'
-import { createAlertsView } from './views/alerts'
-import { createAnalyzeView } from './views/analyze'
 import { createHomeView } from './views/home'
-import { createMonteCarloView } from './views/montecarlo'
-import { createNewsView } from './views/news'
 import { createQuantView, preloadQuant } from './views/quant'
-import { createRadarView } from './views/radar'
-import { createTrainingView } from './views/training'
 
-const FACTORIES: Record<string, () => View> = {
-  inicio: createHomeView,
-  analisar: createAnalyzeView,
-  radar: createRadarView,
-  simulacao: createMonteCarloView,
-  quant: createQuantView,
-  noticias: createNewsView,
-  treino: createTrainingView,
-  alertas: createAlertsView,
+type Factory = () => View
+
+// Início e a casca da pesquisa quant entram no bundle inicial; as demais telas (e os gráficos que só elas usam)
+// viram chunks próprios, baixados na primeira visita, ao passar o mouse/focar o menu ou quando o navegador fica ocioso.
+const LOADERS: Record<string, () => Promise<Factory>> = {
+  inicio: () => Promise.resolve(createHomeView),
+  analisar: () => import('./views/analyze').then(m => m.createAnalyzeView),
+  radar: () => import('./views/radar').then(m => m.createRadarView),
+  simulacao: () => import('./views/montecarlo').then(m => m.createMonteCarloView),
+  quant: () => Promise.resolve(createQuantView),
+  noticias: () => import('./views/news').then(m => m.createNewsView),
+  treino: () => import('./views/training').then(m => m.createTrainingView),
+  alertas: () => import('./views/alerts').then(m => m.createAlertsView),
+}
+
+const factories = new Map<string, Factory>([
+  ['inicio', createHomeView],
+  ['quant', createQuantView],
+])
+const pending = new Map<string, Promise<Factory>>()
+
+function loadFactory(id: string): Promise<Factory> {
+  const ready = factories.get(id)
+  if (ready) return Promise.resolve(ready)
+  let promise = pending.get(id)
+  if (!promise) {
+    const loader = LOADERS[id] as () => Promise<Factory>
+    promise = loader()
+      .then(factory => {
+        factories.set(id, factory)
+        return factory
+      })
+      .finally(() => pending.delete(id))
+    pending.set(id, promise)
+  }
+  return promise
+}
+
+function prefetch(id: string): void {
+  if (id === 'quant') void preloadQuant().catch(() => undefined)
+  else if (LOADERS[id]) void loadFactory(id).catch(() => undefined)
 }
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
@@ -39,7 +66,7 @@ function navLink(item: NavItem, className: string, labelClass = ''): HTMLAnchorE
 }
 
 const GROUP_TITLE =
-  'px-3 pt-4 pb-1.5 text-[0.6875rem] font-bold tracking-[0.08em] text-fg-3 uppercase max-lg:mx-2 max-lg:my-2.5 max-lg:h-px max-lg:overflow-hidden max-lg:bg-line max-lg:p-0 max-lg:text-[0px]'
+  'px-3 pt-4 pb-1.5 text-xs font-semibold text-fg-3 max-lg:mx-2 max-lg:my-2.5 max-lg:h-px max-lg:overflow-hidden max-lg:bg-line max-lg:p-0 max-lg:text-[0px]'
 
 function buildNavigation(): void {
   const side = $('side-nav')
@@ -61,7 +88,7 @@ function buildNavigation(): void {
   const rest = NAV.filter(n => !MOBILE_PRIMARY.includes(n.id))
   sheet.append(
     h('div', { class: 'mx-auto mb-3.5 h-[5px] w-11 rounded-full bg-line-strong', 'aria-hidden': 'true' }),
-    h('h2', { class: 'mb-2 text-[1.0625rem] font-bold' }, 'Mais ferramentas'),
+    h('h2', { class: 'mb-2 text-lg font-bold' }, 'Mais ferramentas'),
     h('div', { class: 'grid gap-1' }, ...rest.map(item => h('a', { class: 'sheet-item', href: pathFor(item.id), 'data-nav': item.id, onClick: () => sheet.close() }, h('span', { class: 'explore-icon' }, icon(item.icon, 20)), h('span', { class: 'explore-text' }, h('strong', null, item.label), h('span', null, item.description))))),
     h('button', { type: 'button', class: 'btn btn-ghost mt-2 w-full', onClick: () => sheet.close() }, 'Fechar')
   )
@@ -71,10 +98,11 @@ function buildNavigation(): void {
   document.body.appendChild(sheet)
   more.addEventListener('click', () => sheet.showModal())
 
-  // carrega a pesquisa quant (maior parte do JS) assim que o usuário demonstra interesse
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-nav="quant"]')) {
-    link.addEventListener('pointerenter', () => void preloadQuant().catch(() => undefined), { once: true })
-    link.addEventListener('focus', () => void preloadQuant().catch(() => undefined), { once: true })
+  // baixa a tela (e, no caso da pesquisa quant, a maior parte do JS) assim que o usuário demonstra interesse
+  for (const link of document.querySelectorAll<HTMLElement>('a[data-nav]')) {
+    const id = link.dataset.nav ?? ''
+    link.addEventListener('pointerenter', () => prefetch(id), { once: true })
+    link.addEventListener('focus', () => prefetch(id), { once: true })
   }
 }
 
@@ -93,14 +121,59 @@ function highlightNav(id: string): void {
   $('more-btn')?.classList.toggle('is-active', !MOBILE_PRIMARY.includes(id))
 }
 
+// placeholder enquanto o chunk de uma tela chega (só aparece se demorar, para não piscar em rede rápida)
+const placeholder = h('div', { class: 'view', hidden: true })
+let navToken = 0
+
+function hideActive(): void {
+  const previous = views.get(activeId)
+  if (previous && !previous.el.hidden) {
+    previous.el.hidden = true
+    previous.hide?.()
+  }
+}
+
 function renderRoute(): void {
   const route: Route = parseRoute()
-  const id = FACTORIES[route.id] ? route.id : 'inicio'
+  const id = LOADERS[route.id] ? route.id : 'inicio'
+  const mine = ++navToken
+  const factory = factories.get(id)
+  if (factory) {
+    placeholder.hidden = true
+    activate(id, factory, route)
+    return
+  }
+
+  document.title = `${TITLES[id] ?? 'Início'} · Dinheirama`
+  highlightNav(id)
+  const slow = window.setTimeout(() => {
+    if (mine !== navToken) return
+    hideActive()
+    placeholder.replaceChildren(loadingPanel('Carregando a tela…', skeleton(40, '45%'), skeleton(220)))
+    placeholder.hidden = false
+  }, 150)
+  loadFactory(id)
+    .then(loaded => {
+      if (mine !== navToken) return
+      placeholder.hidden = true
+      activate(id, loaded, route)
+    })
+    .catch(error => {
+      if (mine !== navToken) return
+      hideActive()
+      placeholder.replaceChildren(errorState(error, renderRoute))
+      placeholder.hidden = false
+    })
+    .finally(() => window.clearTimeout(slow))
+}
+
+function activate(id: string, factory: Factory, route: Route): void {
   const host = $('views')
+  if (!placeholder.isConnected) host.appendChild(placeholder)
 
   let view = views.get(id)
   if (!view) {
-    view = (FACTORIES[id] as () => View)()
+    view = factory()
     view.el.classList.add('view', 'animate-view-in')
     view.el.hidden = true
     view.el.dataset.view = id
@@ -108,13 +181,7 @@ function renderRoute(): void {
     views.set(id, view)
   }
 
-  if (activeId && activeId !== id) {
-    const previous = views.get(activeId)
-    if (previous) {
-      previous.el.hidden = true
-      previous.hide?.()
-    }
-  }
+  if (activeId && activeId !== id) hideActive()
   const switched = activeId !== id
   activeId = id
   view.el.hidden = false
@@ -186,3 +253,9 @@ buildNavigation()
 setupChrome()
 window.addEventListener('hashchange', renderRoute)
 renderRoute()
+
+// com o navegador ocioso, deixa as outras telas prontas: a navegação segue instantânea depois do primeiro carregamento
+const idle: (cb: () => void) => void = 'requestIdleCallback' in window ? cb => window.requestIdleCallback(cb, { timeout: 4000 }) : cb => window.setTimeout(cb, 2000)
+idle(() => {
+  for (const id of Object.keys(LOADERS)) if (id !== 'quant') prefetch(id)
+})

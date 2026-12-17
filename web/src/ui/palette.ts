@@ -22,7 +22,7 @@ const fold = (text: string): string => text.normalize('NFD').replace(/[̀-ͯ]/g,
 export function createPalette(): { open(): void; close(): void } {
   const input = h('input', {
     type: 'text',
-    class: 'min-w-0 flex-1 bg-transparent text-[1.0625rem] text-fg outline-none placeholder:text-fg-3',
+    class: 'min-w-0 flex-1 bg-transparent text-lg text-fg outline-none placeholder:text-fg-3',
     role: 'combobox',
     'aria-expanded': 'true',
     'aria-controls': 'palette-list',
@@ -121,9 +121,9 @@ export function createPalette(): { open(): void; close(): void } {
     items.forEach((item, i) => {
       if (item.group !== lastGroup) {
         lastGroup = item.group
-        list.appendChild(h('li', { class: 'px-2.5 pt-3 pb-1 text-[0.6875rem] font-bold tracking-[0.08em] text-fg-3 uppercase', role: 'presentation' }, item.group))
+        list.appendChild(h('li', { class: 'px-2.5 pt-3 pb-1 text-xs font-semibold text-fg-3', role: 'presentation' }, item.group))
       }
-      const row = h('li', { class: `palette-item${i === active ? ' is-active' : ''}`, role: 'option', id: `pal-${i}`, 'aria-selected': String(i === active) }, h('span', { class: 'palette-icon inline-flex text-fg-2' }, icon(item.icon, 18)), h('span', { class: 'min-w-0 flex-1 font-semibold' }, item.label), item.hint ? h('span', { class: 'min-w-0 truncate text-[0.8125rem] text-fg-3 max-phone:hidden' }, item.hint) : null)
+      const row = h('li', { class: `palette-item${i === active ? ' is-active' : ''}`, role: 'option', id: `pal-${i}`, 'aria-selected': String(i === active) }, h('span', { class: 'palette-icon inline-flex text-fg-2' }, icon(item.icon, 18)), h('span', { class: 'min-w-0 flex-1 font-semibold' }, item.label), item.hint ? h('span', { class: 'min-w-0 truncate text-xs text-fg-3 max-phone:hidden' }, item.hint) : null)
       row.addEventListener('pointermove', () => setActive(i, false))
       row.addEventListener('click', () => choose(i))
       list.appendChild(row)

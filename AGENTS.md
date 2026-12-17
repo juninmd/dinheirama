@@ -57,6 +57,9 @@ Run the tests of every package you touched before you commit.
 - **Accessibility:** visible focus, keyboard navigation, minimum contrast 4.5:1, `prefers-reduced-motion` respected
 - **Routes:** every screen has its own shareable hash URL (for example `#/analisar/PETR4.SA`)
 - **Mobile first:** bottom bar up to 720px, icon rail up to 1100px, full menu above that
+- **Type scale:** use the `text-2xs`…`text-lg` tokens from `styles/theme.css`, not arbitrary `text-[…rem]` sizes. Running text is 13px (`text-xs`) or larger; `text-2xs` (12px) is only for axis ticks, shortcuts and the bottom bar. No letter-spaced all-caps labels
+- **Touch targets:** interactive controls reach 44px at `max-phone` (buttons, chips, segmented controls, icon buttons)
+- **Code splitting:** `main.ts` loads every screen except Início and the quant shell on demand (`LOADERS`). Keep heavy, screen-specific code out of the shared modules so it stays in its screen's chunk
 
 ## Operations
 
