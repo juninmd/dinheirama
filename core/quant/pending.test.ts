@@ -11,6 +11,7 @@ import {
   buildTickerCnpjMap,
   decodeLatin1,
   parseCvmCsv,
+  scaleOf,
   statementFromAccounts,
   syncCvmFundamentals,
   unzip,
@@ -135,6 +136,14 @@ describe('CVM: CSV, ZIP e contas', () => {
     expect(parseCvmCsv('')).toEqual([])
     expect(parseCvmCsv('só cabeçalho')).toEqual([])
     expect(parseCvmCsv('Descrição;Código\na;b')[0]).toEqual({ DESCRICAO: 'a', CODIGO: 'b' })
+  })
+
+  test('mapeia escala MIL/MILH/MILHOES sem confundir MILHAR com MIL', () => {
+    expect(scaleOf({ ESCALA_MOEDA: 'MIL' })).toBe(1000)
+    expect(scaleOf({ ESCALA_MOEDA: 'MILH' })).toBe(1e6)
+    expect(scaleOf({ ESCALA_MOEDA: 'MILHOES' })).toBe(1e6)
+    expect(scaleOf({ ESCALA_MOEDA: 'MILHAR' })).toBe(1e6)
+    expect(scaleOf({ ESCALA_MOEDA: 'UNIDADE' })).toBe(1)
   })
 
   test('unzip lê arquivos deflate e rejeita ZIP inválido', async () => {
@@ -465,6 +474,29 @@ describe('rotas: CVM, universo histórico, IR, Black-Litterman e PBO', () => {
     const done = await first
     expect(done.status).toBe(502)
     expect(done.body.code).toBe('CVM_NO_DATA')
+  })
+
+  test('lock da sincronização CVM é adquirido antes de ler o corpo', async () => {
+    let calls = 0
+    const { app, call } = setup({ cvmSync: async () => { calls++; return { rows: [], unmapped: [], docsUsed: 0, years: [2024], failedYears: [2024] } } })
+    let releaseBody: () => void = () => undefined
+    const bodyGate = new Promise<void>(resolve => { releaseBody = resolve })
+    const stream = new ReadableStream({
+      async start(controller) {
+        await bodyGate
+        controller.enqueue(new TextEncoder().encode('{}'))
+        controller.close()
+      },
+    })
+    const first = app.request('/api/fundamentals/cvm/sync', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': '2' }, body: stream })
+    await new Promise(r => setTimeout(r, 10))
+    const second = await call('POST', '/api/fundamentals/cvm/sync', {})
+    expect(second.status).toBe(409)
+    expect(calls).toBe(0)
+    releaseBody()
+    const done = await first
+    expect(done.status).toBe(502)
+    expect(calls).toBe(1)
   })
 
   test('universo histórico: PUT valida, GET lista, e o backtest reflete o pertencimento (cache por versão)', async () => {
