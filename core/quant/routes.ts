@@ -339,12 +339,13 @@ export function registerQuantRoutes(app: Hono, deps: QuantRouteDeps): void {
   app.post('/api/fundamentals/cvm/sync', async c => {
     if (!deps.cvmTickers) return c.json({ error: 'Universo não configurado para a CVM', code: 'CVM_NOT_CONFIGURED' }, 501)
     if (cvmSyncing) return c.json({ error: 'Sincronização já em andamento', code: 'CVM_BUSY' }, 409)
-    const body = (await c.req.json().catch(() => ({}))) as { from?: number; to?: number }
-    const thisYear = new Date().getFullYear()
-    const to = Math.min(thisYear, Math.max(2010, Math.round(Number(body.to ?? thisYear))))
-    const from = Math.min(to, Math.max(2010, Math.round(Number(body.from ?? to - 7))))
+    // adquire o lock antes do primeiro await: senão duas requisições passam pelo check durante o parse do corpo
     cvmSyncing = true
     try {
+      const body = (await c.req.json().catch(() => ({}))) as { from?: number; to?: number }
+      const thisYear = new Date().getFullYear()
+      const to = Math.min(thisYear, Math.max(2010, Math.round(Number(body.to ?? thisYear))))
+      const from = Math.min(to, Math.max(2010, Math.round(Number(body.from ?? to - 7))))
       const years = Array.from({ length: to - from + 1 }, (_, i) => from + i)
       const result = await (deps.cvmSync ?? syncCvmFundamentals)({
         years,

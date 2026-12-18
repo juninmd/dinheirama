@@ -204,7 +204,10 @@ export function needsLabels(sample: TrainingSample): boolean {
   return HORIZONS.some(([horizon]) => (sample.labels as any)[horizon] === null)
 }
 
-async function backfillLabels(samples: TrainingSample[]): Promise<TrainingSample[]> {
+async function backfillLabels(
+  samples: TrainingSample[],
+  fetchChart: (ticker: string) => Promise<any> = ticker => fetchWithRetry(() => yahooFinance.chart(ticker, { period1: '2022-01-01' })),
+): Promise<TrainingSample[]> {
   const byTicker = new Map<string, TrainingSample[]>()
   for (const s of samples) {
     if (!byTicker.has(s.ticker)) byTicker.set(s.ticker, [])
@@ -214,7 +217,7 @@ async function backfillLabels(samples: TrainingSample[]): Promise<TrainingSample
   for (const [ticker, tickerSamples] of byTicker) {
     if (!tickerSamples.some(needsLabels)) continue
     try {
-      const chart = await fetchWithRetry(() => yahooFinance.chart(ticker, { period1: '2022-01-01' }))
+      const chart = await fetchChart(ticker)
       const tradingDays = (chart?.quotes || [])
         .filter(q => q?.date && typeof q.close === 'number')
         .map(q => ({ date: new Date(q.date).toISOString().split('T')[0]!, close: q.close as number }))
@@ -241,7 +244,10 @@ async function backfillLabels(samples: TrainingSample[]): Promise<TrainingSample
  * coleta, os arquivos antigos sao reprocessados: o que ja tem pregao suficiente
  * passado ganha o label.
  */
-export async function relabelHistoricalFiles(outputDir: string): Promise<number> {
+export async function relabelHistoricalFiles(
+  outputDir: string,
+  fetchChart?: (ticker: string) => Promise<any>,
+): Promise<number> {
   const fs = await import('fs')
   const path = await import('path')
 
@@ -252,23 +258,32 @@ export async function relabelHistoricalFiles(outputDir: string): Promise<number>
     return 0
   }
 
-  let updated = 0
+  // carrega todos os arquivos antes de baixar: um ticker presente em varios dias e buscado uma vez so
+  const pending: Array<{ full: string; entries: Array<{ sample: TrainingSample; before: string }> }> = []
   for (const file of files) {
     const full = path.join(outputDir, file)
-    const raw = await fs.promises.readFile(full, 'utf8')
-    const samples: TrainingSample[] = raw
-      .split('\n')
-      .filter(l => l.trim())
-      .map(l => JSON.parse(l))
-    if (!samples.some(needsLabels)) continue
+    try {
+      const raw = await fs.promises.readFile(full, 'utf8')
+      const samples: TrainingSample[] = raw
+        .split('\n')
+        .filter(l => l.trim())
+        .map(l => JSON.parse(l))
+      if (!samples.some(needsLabels)) continue
+      pending.push({ full, entries: samples.map(sample => ({ sample, before: JSON.stringify(sample.labels) })) })
+    } catch (error) {
+      console.error(`Failed to read training file ${file}:`, error)
+    }
+  }
+  if (pending.length === 0) return 0
 
-    const before = samples.filter(needsLabels).length
-    await backfillLabels(samples)
-    const after = samples.filter(needsLabels).length
-    if (after === before) continue
+  await backfillLabels(pending.flatMap(p => p.entries.map(e => e.sample)), fetchChart)
 
-    await fs.promises.writeFile(full, samples.map(s => JSON.stringify(s)).join('\n') + '\n')
-    updated += before - after
+  let updated = 0
+  for (const { full, entries } of pending) {
+    const changed = entries.filter(({ sample, before }) => JSON.stringify(sample.labels) !== before).length
+    if (changed === 0) continue // nenhum label novo: nao reescreve o arquivo
+    await fs.promises.writeFile(full, entries.map(e => JSON.stringify(e.sample)).join('\n') + '\n')
+    updated += changed
   }
   return updated
 }

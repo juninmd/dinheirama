@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { labelsForSample, needsLabels } from './collector.ts'
+import * as fs from 'fs'
+import * as os from 'os'
+import * as path from 'path'
+import { labelsForSample, needsLabels, relabelHistoricalFiles } from './collector.ts'
 
 /** Serie de pregoes: seg-sex, sem sabado/domingo. */
 function tradingDays(closes: number[], start = '2026-06-01') {
@@ -63,5 +66,45 @@ describe('needsLabels', () => {
   test('false quando todos os horizontes ja tem valor', () => {
     const s: any = { ...base, labels: { return_1d: 1, return_5d: 2, return_20d: 3 } }
     expect(needsLabels(s)).toBe(false)
+  })
+})
+
+describe('relabelHistoricalFiles', () => {
+  const chart = () => ({ quotes: tradingDays([100, 101, 102, 103, 104, 110]).map(d => ({ date: d.date, close: d.close })) })
+  const sample = (ticker = 'PETR4.SA') => ({
+    ticker,
+    timestamp: '2026-06-01T12:00:00.000Z',
+    features: {},
+    labels: { return_1d: null, return_5d: null, return_20d: null, action_1d: 'hold', action_5d: 'hold', action_20d: 'hold' },
+    metadata: { currentPrice: 100, collectedAt: '2026-06-01T12:00:00.000Z' },
+  })
+
+  test('grava labels parciais mesmo quando ainda falta o horizonte de 20 dias', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'collector-'))
+    try {
+      const file = path.join(dir, 'training_2026-06-01.jsonl')
+      fs.writeFileSync(file, JSON.stringify(sample()) + '\n')
+      expect(await relabelHistoricalFiles(dir, async () => chart())).toBe(1)
+      const saved = JSON.parse(fs.readFileSync(file, 'utf8'))
+      expect(saved.labels.return_1d).toBeCloseTo(1, 6)
+      expect(saved.labels.return_5d).toBeCloseTo(10, 6)
+      expect(saved.labels.return_20d).toBeNull()
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  test('baixa o histórico de cada ticker uma vez por execução, mesmo em vários arquivos', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'collector-'))
+    try {
+      for (const day of ['01', '02']) {
+        fs.writeFileSync(path.join(dir, `training_2026-06-${day}.jsonl`), JSON.stringify(sample()) + '\n')
+      }
+      let calls = 0
+      expect(await relabelHistoricalFiles(dir, async () => { calls++; return chart() })).toBe(2)
+      expect(calls).toBe(1)
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

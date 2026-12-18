@@ -128,9 +128,10 @@ const num = (v: string | undefined): number | null => {
 
 const digits = (v: string | undefined) => (v ?? '').replace(/\D/g, '')
 
-function scaleOf(row: CsvRow): number {
+export function scaleOf(row: CsvRow): number {
   const e = stripAccents(row.ESCALA_MOEDA ?? '').toUpperCase()
-  return e.startsWith('MIL') ? 1000 : e.startsWith('MILH') ? 1e6 : 1
+  if (e.startsWith('MILH')) return 1e6 // MILHAR / MILHOES
+  return e.startsWith('MIL') ? 1000 : 1 // MIL
 }
 
 const depth = (code: string) => code.split('.').length
