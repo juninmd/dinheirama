@@ -334,4 +334,20 @@ describe('createYahooMarketData: downloads compartilhados', () => {
     expect(await md.priceSeries('X.SA', 1)).toBeNull()
     expect(calls).toBe(3)
   })
+
+  test('resposta vazia do BCB é lembrada por pouco tempo, não pelo TTL de sucesso', async () => {
+    let calls = 0
+    const fetchFn = (async () => {
+      calls++
+      const body = calls === 1 ? [] : [{ data: '02/01/2024', valor: '0.04' }]
+      return new Response(JSON.stringify(body))
+    }) as unknown as typeof fetch
+    const md = createYahooMarketData({ chart: async () => ({}), quoteSummary: async () => ({}) }, { fetchFn, failureTtlMs: 30 })
+    expect(await md.cdiDaily(2)).toBeNull()
+    expect(await md.cdiDaily(2)).toBeNull()
+    expect(calls).toBe(1)
+    await Bun.sleep(40)
+    expect((await md.cdiDaily(2))?.get('2024-01-02')).toBeCloseTo(0.0004, 10)
+    expect(calls).toBe(2)
+  })
 })

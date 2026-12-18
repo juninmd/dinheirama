@@ -40,8 +40,7 @@ WORKDIR /app
 
 # Dependências de produção primeiro: só reinstalam quando package.json/bun.lock mudam
 COPY core/package.json core/bun.lock ./
-# sem --frozen-lockfile: o core/bun.lock atual referencia `ollama` sem entrada de pacote e o modo congelado falha
-RUN bun install --production
+RUN bun install --frozen-lockfile --production
 
 COPY core/ .
 

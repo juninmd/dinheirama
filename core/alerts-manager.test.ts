@@ -40,4 +40,17 @@ describe('alerts-manager persistence', () => {
     expect(run(`console.log(m.loadAlerts().length)`)).toBe('0')
     expect(fs.existsSync(file)).toBe(false)
   })
+
+  test('a failed check releases the lock so the next cycle still runs', () => {
+    const out = run(`
+      m.addAlert({ ticker: 'PETR4.SA', type: 'price', condition: 'above', value: 50 });
+      let failed = false;
+      try {
+        await m.checkAlertsOnce(async () => ({ price: { valueOf() { throw new Error('boom') } }, rsi: null, action: 'hold' }));
+      } catch { failed = true; }
+      const second = await m.checkAlertsOnce(async () => ({ price: 60, rsi: null, action: 'hold' }));
+      console.log(JSON.stringify({ failed, triggered: second.length }));
+    `)
+    expect(JSON.parse(out)).toEqual({ failed: true, triggered: 1 })
+  })
 })
