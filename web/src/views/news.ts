@@ -68,6 +68,7 @@ export function createNewsView(): View {
     input.value = shortTicker(ticker)
     const mine = ++token
     if (!force && data?.asset === ticker) {
+      setBusy(submit, false)
       render()
       return
     }

@@ -6,7 +6,7 @@ Bancada pessoal de pesquisa quantitativa para ações da B3: fatores, backtest c
 [![Security Scan](https://github.com/juninmd/dinheirama/actions/workflows/security.yml/badge.svg)](https://github.com/juninmd/dinheirama/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Bun](https://img.shields.io/badge/runtime-Bun-000?logo=bun)](https://bun.sh/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 > **Aviso importante**
 > Projeto pessoal, feito para estudo. **Nada aqui é recomendação de investimento, de compra, de venda ou de alocação de patrimônio.** Sinais, rankings, carteiras e textos (inclusive os gerados por IA) vêm de modelos simplificados, com dados de terceiros que podem conter erros, e não consideram a sua situação pessoal. Desempenho passado, simulado ou em backtest não garante resultado futuro, e investir em ações pode causar perda de capital. O autor não é analista de valores mobiliários registrado na CVM.
@@ -91,6 +91,17 @@ bun dev
 
 O `.env` é opcional. Sem ele o backend sobe com Yahoo Finance, BCB e arXiv; IA, Telegram e fast-news ficam desativados. `GET /api/integrations/status` mostra o que está configurado e o que falta para a operação completa, sem expor segredos.
 
+### Bot do Telegram (opcional, processo separado)
+
+O bot interativo não sobe junto com a API. Com o backend rodando, inicie-o à parte:
+
+```bash
+cd core
+TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... bun telegram-bot.ts
+```
+
+Ele consulta a API em `API_BASE` (padrão `http://127.0.0.1:3000`). Com `TELEGRAM_CHAT_ID` definido, só responde a esse chat; sem ele, responde a qualquer chat.
+
 ### Imagem de produção
 
 ```bash
@@ -132,7 +143,10 @@ Copie `.env.example` para `.env`. Nunca versione o `.env` real; em produção in
 | `DCF_EQUITY_RISK_PREMIUM` | `0.055` | Prêmio de risco de mercado do DCF. |
 | `ALLOWED_ORIGINS` | — | Origens extras aceitas nas rotas de escrita (separadas por vírgula). |
 | `TRAINING_DATA_DIR` | `/data/training` | Dados de treino. |
-| `MODEL_DIR` | `/data/models` | Modelo ONNX. |
+| `MODEL_DIR` | `/data/models` | Pasta do modelo treinado (`model_metadata.json` e `model_horizon_*d.ts`). |
+| `API_BASE` | `http://127.0.0.1:3000` | URL da API usada pelo bot interativo do Telegram. |
+| `TRAINING_COLLECT_CMD` | `bun run ./training/collector.ts` | Comando executado por `POST /api/training/collect`. |
+| `TRAINING_RETRAIN_CMD` | `python3 ./training/trainer.py` | Comando executado por `POST /api/training/retrain`. |
 
 ## Interface
 
@@ -144,7 +158,7 @@ Menu lateral por objetivo (barra inferior no celular):
 
 `Ctrl/⌘ K` (ou `/`) abre a busca rápida: digite um ticker (`petr4` vira `PETR4.SA`) ou o nome de uma ferramenta. Toda tela tem URL própria (`#/analisar/PETR4.SA`, `#/quant/backtest`). O aviso de que o projeto é educacional fica fixo em todas as telas.
 
-O bundle inicial leva só a casca e o Início; as outras telas são chunks próprios, baixados na primeira visita, ao passar o mouse ou focar o item do menu, ou quando o navegador fica ocioso. Tipografia, cores e alvos de toque seguem os tokens de `web/src/styles/theme.css` (texto a partir de 13px, contraste AA nos dois temas, alvos de 44px no celular).
+O bundle inicial leva a casca, o Início e a casca da pesquisa quant; as outras telas (e os gráficos que só elas usam) são chunks próprios, baixados na primeira visita, ao passar o mouse ou focar o item do menu, ou quando o navegador fica ocioso. Tipografia, cores e alvos de toque seguem os tokens de `web/src/styles/theme.css` (texto a partir de 13px, contraste AA nos dois temas, alvos de 44px no celular).
 
 ## API
 
@@ -174,6 +188,10 @@ Referência completa de endpoints, cache e comportamento em [`core/README.md`](c
 | `GET` | `/api/training` | Cenários de treino de decisão. |
 | `GET` | `/api/predict` | Predição do modelo de ML (`?ticker=PETR4.SA`). |
 | `GET/POST/PUT/DELETE` | `/api/alerts` | CRUD de alertas, histórico e teste do Telegram. |
+| `POST` | `/api/training/collect` | Dispara a coleta de dados de treino. |
+| `POST` | `/api/training/retrain` | Dispara o treino do modelo e recarrega o modelo em memória. |
+| `GET` | `/api/model/status` | Estado do modelo de ML e comandos de treino. |
+| `GET` | `/api/universe` | Mapa de setores dos tickers do universo. |
 
 Exemplos:
 
@@ -187,7 +205,7 @@ curl -X POST http://localhost:3000/api/analyze \
   -d '{"ticker":"PETR4.SA"}'
 ```
 
-As rotas de escrita (`/api/ips`, `/api/journal`, `/api/fundamentals`, `/api/universe`, `/api/tax`) rejeitam requisições de outra origem e limitam o tamanho do corpo. Não há autenticação: não exponha o serviço na internet sem um proxy autenticado se os dados de IPS/diário forem sensíveis.
+As rotas de escrita (`/api/ips`, `/api/journal`, `/api/fundamentals`, `/api/universe`, `/api/tax`, `/api/alerts` e `/api/training/*`) exigem `ADMIN_TOKEN` em `Authorization: Bearer <token>` ou `x-admin-token` (exceto `POST /api/analyze`, que só lê e tem cache). Sem `ADMIN_TOKEN` configurado, respondem 403; token inválido responde 401. Elas também rejeitam requisições de outra origem e limitam o tamanho do corpo. Ao expor o serviço na internet, use HTTPS/proxy e mantenha o token apenas no navegador do operador.
 
 ## Testes e CI
 
@@ -219,7 +237,7 @@ Leia antes de confiar em qualquer número.
 - **O fallback de cotações (brapi) é parcial.** Ele cobre só o preço atual de ações e FIIs quando o Yahoo falha; histórico, fundamentos, cripto e índice continuam sem alternativa, e sem `BRAPI_TOKEN` só os tickers de demonstração do provedor respondem.
 - **Backtest vale para os dados e parâmetros testados.** Sharpe deflacionado e PBO ajudam, mas não eliminam o ajuste ao passado.
 - **IR e custos são modelos simplificados.** Confirme regras fiscais com um contador.
-- **Sem autenticação.** Rotas de escrita bloqueiam outra origem, mas não exponha o serviço na internet sem proxy autenticado se IPS e diário forem sensíveis.
+- **Escritas protegidas por `ADMIN_TOKEN`.** Sem o token configurado no servidor, as escritas respondem 403; o token fica no navegador do operador. Ainda assim, use HTTPS/proxy reverso ao expor o serviço na internet.
 - **DCF é muito sensível às premissas.** Use o intervalo de cenários, não um valor único.
 - **O score é um ranking relativo** dentro do universo. Quintil superior não significa "vai subir".
 
@@ -227,7 +245,7 @@ Leia antes de confiar em qualquer número.
 
 - Segredos nunca entram no repositório: `.env` está no `.gitignore` e o histórico é verificado com gitleaks no CI.
 - `/api/integrations/status` reporta apenas presença/ausência de configuração, nunca valores.
-- O bot do Telegram só responde ao `TELEGRAM_CHAT_ID` configurado.
+- Com `TELEGRAM_CHAT_ID` definido, o bot do Telegram só responde a esse chat; sem ele, responde a qualquer chat (evite expor o bot sem restringir o chat).
 - Alertas, IPS, diário e dados quant ficam em arquivos locais (`ALERTS_DIR`/`QUANT_DATA_DIR`); IPS, diário e CSVs usam gravação atômica.
 - Para reportar uma vulnerabilidade, abra uma issue privada ou fale com o mantenedor pelo perfil do GitHub — evite publicar detalhes sensíveis.
 
