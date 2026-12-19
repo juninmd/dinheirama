@@ -171,7 +171,8 @@ export function createYahooMarketData(yahoo: YahooLike, options: MarketDataOptio
           if (!res.ok) throw new Error(`BCB HTTP ${res.status}`)
           const map = parseBcbDaily(await res.json())
           const result = map.size > 0 ? map : null
-          prices.set(key, result)
+          // resposta vazia é falha do provedor: lembra por failureTtl, não pelo TTL longo de sucesso
+          prices.set(key, result, result === null ? failureTtl : undefined)
           return result
         } catch {
           prices.set(key, null, failureTtl)

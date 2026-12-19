@@ -948,8 +948,11 @@ app.post('/api/training/collect', async (c) => {
     const proc = await runCommand(cmd)
     const stdout = proc.stdout
     const stderr = proc.stderr
-    log('info', 'Training collection executed', { stdout, stderr: stderr.slice(0, 200) })
-    return c.json({ collected: true, stdout: stdout.slice(0, 500), exitCode: proc.exitCode })
+    log(proc.exitCode === 0 ? 'info' : 'error', 'Training collection executed', { exitCode: proc.exitCode, stdout: stdout.slice(0, 200), stderr: stderr.slice(0, 200) })
+    if (proc.exitCode !== 0) {
+      return c.json({ collected: false, exitCode: proc.exitCode, stdout: stdout.slice(0, 500), stderr: stderr.slice(0, 500), error: 'Training collection failed', code: 'COLLECT_FAILED' }, 502)
+    }
+    return c.json({ collected: true, stdout: stdout.slice(0, 500), exitCode: 0 })
   } catch (error: any) {
     log('error', 'Training collection trigger failed', { error: error.message })
     return c.json({ error: error.message, code: 'COLLECT_ERROR' }, 500)
@@ -962,9 +965,12 @@ app.post('/api/training/retrain', async (c) => {
     const proc = await runCommand(cmd)
     const stdout = proc.stdout
     const stderr = proc.stderr
-    log('info', 'Training retrain executed', { stdout: stdout.slice(0, 300), stderr: stderr.slice(0, 200) })
+    log(proc.exitCode === 0 ? 'info' : 'error', 'Training retrain executed', { exitCode: proc.exitCode, stdout: stdout.slice(0, 300), stderr: stderr.slice(0, 200) })
+    if (proc.exitCode !== 0) {
+      return c.json({ retrained: false, exitCode: proc.exitCode, stdout: stdout.slice(0, 500), stderr: stderr.slice(0, 500), error: 'Training failed', code: 'RETRAIN_FAILED' }, 502)
+    }
     reloadModel()
-    return c.json({ retrained: true, f1: stdout.match(/F1: ([\d.]+)/)?.[1] || null, exitCode: proc.exitCode })
+    return c.json({ retrained: true, f1: stdout.match(/F1: ([\d.]+)/)?.[1] || null, exitCode: 0 })
   } catch (error: any) {
     log('error', 'Retrain trigger failed', { error: error.message })
     return c.json({ error: error.message, code: 'RETRAIN_ERROR' }, 500)
@@ -1035,9 +1041,16 @@ app.post('/api/alerts/test-telegram', async (c) => {
 
 // Agendador diario do envio da carteira ao Telegram (roda no servidor 24/7).
 // NOTIFY_UTC_HOUR define a hora UTC (default 11 = 08h BRT). Desativa sem TELEGRAM_*.
-function msUntilNextRun(utcHour: number): number {
+function normalizeUtcHour(raw: string | number | undefined): number {
+  const value = Number(raw)
+  if (!Number.isFinite(value)) return 11
+  return ((Math.trunc(value) % 24) + 24) % 24
+}
+
+export function msUntilNextRun(utcHour: number): number {
+  const hour = normalizeUtcHour(utcHour)
   const now = new Date()
-  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), utcHour, 0, 0, 0))
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, 0, 0, 0))
   if (next.getTime() <= now.getTime()) next.setUTCDate(next.getUTCDate() + 1)
   return next.getTime() - now.getTime()
 }
@@ -1047,7 +1060,7 @@ async function scheduleDailyNotify(): Promise<void> {
     log('info', 'Daily Telegram notify disabled (no TELEGRAM_* env)')
     return
   }
-  const utcHour = Number(process.env.NOTIFY_UTC_HOUR ?? 11)
+  const utcHour = normalizeUtcHour(process.env.NOTIFY_UTC_HOUR ?? 11)
   const { sendDailyPortfolio } = await import('./telegram-daily.ts')
   const run = async () => {
     try {
@@ -1093,7 +1106,7 @@ function buildIntegrationStatus() {
   const fastNewsConfigured = Boolean(process.env.FAST_NEWS_URL)
   const marketFeeds = envList('MARKET_NEWS_FEEDS')
   const paperFeeds = envList('PAPER_FEEDS')
-  const notifyUtcHour = Number(process.env.NOTIFY_UTC_HOUR ?? 11)
+  const notifyUtcHour = normalizeUtcHour(process.env.NOTIFY_UTC_HOUR ?? 11)
 
   return {
     generatedAt: new Date().toISOString(),

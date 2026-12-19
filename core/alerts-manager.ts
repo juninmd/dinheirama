@@ -166,138 +166,138 @@ export async function checkAlertsOnce(
   }
   isChecking = true
 
-  const activeAlerts = getAlerts().filter(a => a.status === 'active')
-  if (activeAlerts.length === 0) {
-    isChecking = false
-    return []
-  }
+  try {
+    const activeAlerts = getAlerts().filter(a => a.status === 'active')
+    if (activeAlerts.length === 0) return []
 
-  console.log(`[alerts] Checking ${activeAlerts.length} active alerts...`)
-  const triggeredHistory: AlertHistory[] = []
+    console.log(`[alerts] Checking ${activeAlerts.length} active alerts...`)
+    const triggeredHistory: AlertHistory[] = []
   
-  // Unique tickers that we need snapshots for
-  const uniqueTickers = Array.from(new Set(activeAlerts.map(a => a.ticker)))
-  const snapshots = new Map<string, any>()
+    // Unique tickers that we need snapshots for
+    const uniqueTickers = Array.from(new Set(activeAlerts.map(a => a.ticker)))
+    const snapshots = new Map<string, any>()
 
-  // Load snapshots for unique tickers (em paralelo limitado: um ticker lento não atrasa os demais)
-  await mapPool(uniqueTickers, 4, async ticker => {
-    try {
-      const assetClass = ticker.endsWith('-USD') ? 'crypto' as const : 'stock' as const
-      const snapshot = await buildAssetSnapshotFn({
-        ticker,
-        name: ticker,
-        assetClass,
-        thesis: 'Alert verification'
-      })
-      if (snapshot) {
-        snapshots.set(ticker, snapshot)
-      }
-    } catch (err: any) {
-      console.error(`[alerts] Failed to build snapshot for alert check of ${ticker}:`, err.message)
-    }
-  })
-
-  // Evaluate alerts
-  let stateChanged = false
-  const history = getHistory()
-
-  for (const alert of activeAlerts) {
-    const snapshot = snapshots.get(alert.ticker)
-    if (!snapshot) continue
-
-    let trigger = false
-    let currentVal: number | string | null = null
-    let reason = ''
-
-    if (alert.type === 'price') {
-      currentVal = snapshot.price
-      if (currentVal != null) {
-        const threshold = Number(alert.value)
-        if (alert.condition === 'above' && currentVal > threshold) {
-          trigger = true
-          reason = `preço atual (${currentVal.toFixed(2)}) subiu acima do limite (${threshold.toFixed(2)})`
-        } else if (alert.condition === 'below' && currentVal < threshold) {
-          trigger = true
-          reason = `preço atual (${currentVal.toFixed(2)}) caiu abaixo do limite (${threshold.toFixed(2)})`
-        }
-      }
-    } else if (alert.type === 'rsi') {
-      currentVal = snapshot.rsi
-      if (currentVal != null) {
-        const threshold = Number(alert.value)
-        if (alert.condition === 'above' && currentVal > threshold) {
-          trigger = true
-          reason = `RSI atual (${currentVal.toFixed(0)}) subiu acima do limite (${threshold.toFixed(0)})`
-        } else if (alert.condition === 'below' && currentVal < threshold) {
-          trigger = true
-          reason = `RSI atual (${currentVal.toFixed(0)}) caiu abaixo do limite (${threshold.toFixed(0)})`
-        }
-      }
-    } else if (alert.type === 'ml_signal') {
-      // alert on ML action match
-      currentVal = snapshot.action // buy, sell, hold
-      const targetAction = String(alert.value).toLowerCase()
-      if (currentVal === targetAction) {
-        // Only trigger if last checked value was different, to avoid duplicate alerts every check
-        if (alert.lastCheckedValue !== currentVal) {
-          trigger = true
-          reason = `sinal mudou de ${alert.lastCheckedValue || 'N/A'} para ${currentVal.toUpperCase()}`
-        }
-      }
-    }
-
-    // Always update lastCheckedValue
-    if (currentVal !== null && alert.lastCheckedValue !== currentVal) {
-      alert.lastCheckedValue = currentVal
-      stateChanged = true
-    }
-
-    if (trigger) {
-      alert.status = 'triggered'
-      alert.lastTriggeredAt = new Date().toISOString()
-      alert.triggerCount += 1
-      stateChanged = true
-
-      const message = `🚨 <b>Alerta Disparado!</b>\n\nAtivo: <b>${alert.ticker}</b>\nTipo: <code>${alert.type.toUpperCase()}</code>\nMotivo: ${reason}\n\n<i>Preço: ${snapshot.price?.toFixed(2) ?? 'N/A'} | RSI: ${snapshot.rsi?.toFixed(0) ?? 'N/A'} | Ação: ${snapshot.action.toUpperCase()}</i>`
-      
-      const historyItem: AlertHistory = {
-        id: 'hist_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).substring(4),
-        alertId: alert.id,
-        ticker: alert.ticker,
-        type: alert.type,
-        condition: alert.condition,
-        targetValue: alert.value,
-        triggeredValue: currentVal ?? 'N/A',
-        triggeredAt: alert.lastTriggeredAt,
-        message
-      }
-
-      triggeredHistory.push(historyItem)
-      history.unshift(historyItem)
-
-      // Send telegram notification (non-blocking)
+    // Load snapshots for unique tickers (em paralelo limitado: um ticker lento não atrasa os demais)
+    await mapPool(uniqueTickers, 4, async ticker => {
       try {
-        console.log(`[alerts] Triggered ${alert.id} sending to Telegram...`)
-        sendTelegram(message).catch(err => {
-          console.error(`[alerts] Telegram send failed for alert ${alert.id}:`, err.message)
+        const assetClass = ticker.endsWith('-USD') ? 'crypto' as const : 'stock' as const
+        const snapshot = await buildAssetSnapshotFn({
+          ticker,
+          name: ticker,
+          assetClass,
+          thesis: 'Alert verification'
         })
+        if (snapshot) {
+          snapshots.set(ticker, snapshot)
+        }
       } catch (err: any) {
-        console.error(`[alerts] Telegram notification threw error:`, err.message)
+        console.error(`[alerts] Failed to build snapshot for alert check of ${ticker}:`, err.message)
+      }
+    })
+
+    // Evaluate alerts
+    let stateChanged = false
+    const history = getHistory()
+
+    for (const alert of activeAlerts) {
+      const snapshot = snapshots.get(alert.ticker)
+      if (!snapshot) continue
+
+      let trigger = false
+      let currentVal: number | string | null = null
+      let reason = ''
+
+      if (alert.type === 'price') {
+        currentVal = snapshot.price
+        if (currentVal != null) {
+          const threshold = Number(alert.value)
+          if (alert.condition === 'above' && currentVal > threshold) {
+            trigger = true
+            reason = `preço atual (${currentVal.toFixed(2)}) subiu acima do limite (${threshold.toFixed(2)})`
+          } else if (alert.condition === 'below' && currentVal < threshold) {
+            trigger = true
+            reason = `preço atual (${currentVal.toFixed(2)}) caiu abaixo do limite (${threshold.toFixed(2)})`
+          }
+        }
+      } else if (alert.type === 'rsi') {
+        currentVal = snapshot.rsi
+        if (currentVal != null) {
+          const threshold = Number(alert.value)
+          if (alert.condition === 'above' && currentVal > threshold) {
+            trigger = true
+            reason = `RSI atual (${currentVal.toFixed(0)}) subiu acima do limite (${threshold.toFixed(0)})`
+          } else if (alert.condition === 'below' && currentVal < threshold) {
+            trigger = true
+            reason = `RSI atual (${currentVal.toFixed(0)}) caiu abaixo do limite (${threshold.toFixed(0)})`
+          }
+        }
+      } else if (alert.type === 'ml_signal') {
+        // alert on ML action match
+        currentVal = snapshot.action // buy, sell, hold
+        const targetAction = String(alert.value).toLowerCase()
+        if (currentVal === targetAction) {
+          // Only trigger if last checked value was different, to avoid duplicate alerts every check
+          if (alert.lastCheckedValue !== currentVal) {
+            trigger = true
+            reason = `sinal mudou de ${alert.lastCheckedValue || 'N/A'} para ${currentVal.toUpperCase()}`
+          }
+        }
+      }
+
+      // Always update lastCheckedValue
+      if (currentVal !== null && alert.lastCheckedValue !== currentVal) {
+        alert.lastCheckedValue = currentVal
+        stateChanged = true
+      }
+
+      if (trigger) {
+        alert.status = 'triggered'
+        alert.lastTriggeredAt = new Date().toISOString()
+        alert.triggerCount += 1
+        stateChanged = true
+
+        const message = `🚨 <b>Alerta Disparado!</b>\n\nAtivo: <b>${alert.ticker}</b>\nTipo: <code>${alert.type.toUpperCase()}</code>\nMotivo: ${reason}\n\n<i>Preço: ${snapshot.price?.toFixed(2) ?? 'N/A'} | RSI: ${snapshot.rsi?.toFixed(0) ?? 'N/A'} | Ação: ${snapshot.action.toUpperCase()}</i>`
+      
+        const historyItem: AlertHistory = {
+          id: 'hist_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).substring(4),
+          alertId: alert.id,
+          ticker: alert.ticker,
+          type: alert.type,
+          condition: alert.condition,
+          targetValue: alert.value,
+          triggeredValue: currentVal ?? 'N/A',
+          triggeredAt: alert.lastTriggeredAt,
+          message
+        }
+
+        triggeredHistory.push(historyItem)
+        history.unshift(historyItem)
+
+        // Send telegram notification (non-blocking)
+        try {
+          console.log(`[alerts] Triggered ${alert.id} sending to Telegram...`)
+          sendTelegram(message).catch(err => {
+            console.error(`[alerts] Telegram send failed for alert ${alert.id}:`, err.message)
+          })
+        } catch (err: any) {
+          console.error(`[alerts] Telegram notification threw error:`, err.message)
+        }
       }
     }
-  }
 
-  if (stateChanged) {
-    saveAlerts()
-  }
+    if (stateChanged) {
+      saveAlerts()
+    }
 
-  if (triggeredHistory.length > 0) {
-    saveHistory()
-    console.log(`[alerts] Dispatched ${triggeredHistory.length} alerts`)
-  }
+    if (triggeredHistory.length > 0) {
+      saveHistory()
+      console.log(`[alerts] Dispatched ${triggeredHistory.length} alerts`)
+    }
 
-  isChecking = false
-  return triggeredHistory
+    return triggeredHistory
+  } finally {
+    isChecking = false
+  }
 }
 
 export function startAlertsCheckLoop(
@@ -312,7 +312,6 @@ export function startAlertsCheckLoop(
   const timer = setInterval(() => {
     checkAlertsOnce(buildAssetSnapshotFn).catch(err => {
       console.error('[alerts] Error in alerts check loop:', err)
-      isChecking = false
     })
   }, intervalMs)
 
