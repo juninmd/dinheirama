@@ -97,7 +97,7 @@ A partir de uma lista de operações reais: custo médio por ativo; swing trade 
 
 ## Segurança das rotas que gravam estado
 
-O CORS do app é aberto (`*`), então as rotas de escrita (`/api/ips`, `/api/journal`, `/api/fundamentals`, `/api/universe`, `/api/tax`) rejeitam requisições de outra origem (`Sec-Fetch-Site` diferente de `same-origin`/`none`, ou `Origin` diferente de `Host`; libere origens extras com `ALLOWED_ORIGINS`), limitam o tamanho do corpo e gravam arquivos de forma atômica. Clientes sem navegador (curl, bot do Telegram) passam. Não há autenticação: **não exponha este serviço na internet sem um proxy autenticado** se os dados do IPS/diário forem sensíveis.
+O CORS do app é aberto (`*`), então as rotas de escrita (`/api/ips`, `/api/journal`, `/api/fundamentals`, `/api/universe`, `/api/tax`, `/api/alerts` e `/api/training/*`) exigem `ADMIN_TOKEN` (exceto `POST /api/analyze`), rejeitam requisições de outra origem (`Sec-Fetch-Site` diferente de `same-origin`/`none`, ou `Origin` diferente de `Host`; libere origens extras com `ALLOWED_ORIGINS`), limitam o tamanho do corpo e gravam arquivos de forma atômica. Clientes sem navegador (curl, bot do Telegram) passam pela checagem de origem, mas precisam do token nas escritas. Sem `ADMIN_TOKEN` o serviço responde 403 nas escritas; ao expor na internet, use HTTPS/proxy reverso.
 
 ## O que **não** está implementado
 

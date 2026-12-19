@@ -177,7 +177,7 @@ export function createAlertsView(): View {
     const active = a.status === 'active'
     const tone = a.status === 'active' ? 'pos' : a.status === 'triggered' ? 'warn' : 'neutral'
     const statusText = a.status === 'active' ? 'Ativo' : a.status === 'triggered' ? 'Disparado' : 'Pausado'
-    const toggle = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(active), 'aria-label': `${active ? 'Pausar' : 'Ativar'} alerta: ${describeRule(a)}`, title: active ? 'Pausar' : 'Ativar' }, h('span', { class: 'switch-knob' }))
+    const toggle = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(active), 'aria-label': `${active ? 'Pausar' : 'Ativar'} alerta (${statusText.toLowerCase()}): ${describeRule(a)}`, title: active ? 'Pausar' : 'Ativar' }, h('span', { class: 'switch-knob' }))
     toggle.addEventListener('click', async () => {
       toggle.disabled = true
       try {
@@ -203,15 +203,14 @@ export function createAlertsView(): View {
     const lastChecked = a.lastCheckedValue !== null && a.lastCheckedValue !== undefined && a.lastCheckedValue !== '' ? (isNum(Number(a.lastCheckedValue)) && a.type !== 'ml_signal' ? fmtNum(Number(a.lastCheckedValue), 2) : String(a.lastCheckedValue)) : null
     return h(
       'article',
-      { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 border-b border-line px-1 py-3.5 last:border-b-0 max-phone:grid-cols-[auto_minmax(0,1fr)_auto_auto] max-phone:[&>.pill]:hidden${a.status === 'disabled' ? ' opacity-75' : ''}` },
+      { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3.5 border-b border-line px-1 py-3.5 last:border-b-0${a.status === 'disabled' ? ' opacity-75' : ''}` },
       h('span', { class: 'inline-flex size-10 items-center justify-center rounded-md bg-brand-soft text-brand' }, icon(a.type === 'price' ? 'activity' : a.type === 'rsi' ? 'target' : 'sparkles', 20)),
       h(
         'div',
         { class: 'grid min-w-0 gap-0.5' },
-        h('strong', { class: 'font-bold [overflow-wrap:anywhere]' }, describeRule(a)),
+        h('div', { class: 'flex flex-wrap items-center gap-x-2 gap-y-1' }, h('strong', { class: 'font-bold [overflow-wrap:anywhere]' }, describeRule(a)), pill(tone, statusText)),
         h('span', { class: 'text-xs text-fg-3' }, TYPE_LABEL[a.type], ' · ', lastChecked ? `última leitura ${lastChecked}` : 'ainda não verificado', a.triggerCount > 0 ? ` · disparou ${a.triggerCount}×` : '', a.lastTriggeredAt ? ` (${relTime(a.lastTriggeredAt)})` : '')
       ),
-      pill(tone, statusText),
       toggle,
       remove
     )
