@@ -25,14 +25,17 @@ export function createQuantView(): View {
 
   let handle: ResearchHandle | null = null
   let starting: Promise<void> | null = null
+  let pendingTab: string | undefined
 
   function start(tab: string | undefined): Promise<void> {
+    pendingTab = tab
     root.replaceChildren(loadingPanel('Carregando a pesquisa quantitativa…', skeleton(44), skeleton(200)))
     return preloadQuant()
       .then(({ initResearch, QUANT_TABS }) => {
         root.replaceChildren()
+        const initial = pendingTab && QUANT_TABS.includes(pendingTab) ? pendingTab : undefined
         handle = initResearch(root, {
-          initial: tab && QUANT_TABS.includes(tab) ? tab : undefined,
+          initial,
           onSelect: id => {
             // reflete a aba na URL sem disparar o roteador (permite copiar o link da aba aberta)
             const target = pathFor('quant', [id])
@@ -41,7 +44,7 @@ export function createQuantView(): View {
         })
       })
       .catch(error => {
-        root.replaceChildren(errorState(error, () => void start(tab)))
+        root.replaceChildren(errorState(error, () => void start(pendingTab)))
       })
       .finally(() => {
         starting = null
@@ -52,6 +55,7 @@ export function createQuantView(): View {
     el,
     show(route: Route) {
       const tab = route.segments[0]
+      pendingTab = tab
       if (handle) {
         handle.show(tab)
         return

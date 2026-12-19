@@ -218,7 +218,7 @@ export function createFactorsTab(): TabModule {
       'table',
       { class: 'quant-table quant-factors' },
       h('caption', { class: 'sr-only' }, 'Ranking multifator dos ativos do universo'),
-      h('thead', null, h('tr', null, ...COLUMNS.map((c, i) => th(c.label, { title: c.title, left: i === 1 })))),
+      h('thead', null, h('tr', null, ...COLUMNS.map((c, i) => th(c.label, { title: c.title, left: i === 1, tabIndex: 0 })))),
       body
     )
     tableHost.appendChild(tableWrap(table))

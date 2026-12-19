@@ -193,10 +193,11 @@ export function tableWrap(table: HTMLTableElement): HTMLElement {
   return h('div', { class: 'quant-table-wrap', tabindex: 0, role: 'region', 'aria-label': table.querySelector('caption')?.textContent ?? 'Tabela' }, table)
 }
 
-export function th(text: string, opts: { scope?: 'col' | 'row'; title?: string; left?: boolean; colspan?: number; rowspan?: number; className?: string } = {}): HTMLTableCellElement {
+export function th(text: string, opts: { scope?: 'col' | 'row'; title?: string; left?: boolean; colspan?: number; rowspan?: number; className?: string; tabIndex?: number } = {}): HTMLTableCellElement {
   return h('th', {
     scope: opts.scope ?? 'col',
     title: opts.title,
+    tabindex: opts.tabIndex,
     colspan: opts.colspan,
     rowspan: opts.rowspan,
     class: [opts.left ? 't-left' : '', opts.className ?? ''].join(' ').trim() || null,

@@ -5,7 +5,7 @@ import { getAlerts, addAlert, deleteAlert } from './alerts-manager.ts'
 
 // Bot interativo do Dinheirama: escuta comandos no Telegram via long-polling (getUpdates)
 // e responde com analises sob demanda, reusando o motor de /api/* do servidor local.
-// Roda in-process junto ao servidor (index.ts) ou avulso: bun run telegram-bot.ts.
+// Processo avulso: rode com a API no ar (`bun telegram-bot.ts`); o servidor nao o inicia.
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 const API_BASE = process.env.API_BASE || 'http://127.0.0.1:3000'

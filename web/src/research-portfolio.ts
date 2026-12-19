@@ -110,7 +110,7 @@ function blSection(report: ConstructionReport): HTMLElement | null {
   }
   const rows = [...bl.assets].sort((a, b) => b.posteriorAnnual - b.equilibriumAnnual - (a.posteriorAnnual - a.equilibriumAnnual))
   const table = h('table', { class: 'quant-table' })
-  table.appendChild(h('caption', { class: 'quant-sr' }, 'Retorno anualizado de equilíbrio e posterior por ativo'))
+  table.appendChild(h('caption', { class: 'sr-only' }, 'Retorno anualizado de equilíbrio e posterior por ativo'))
   table.appendChild(h('thead', null, h('tr', null, th('Ativo'), th('Equilíbrio a.a.'), th('Posterior a.a.'), th('Ajuste'))))
   const body = h('tbody')
   for (const r of rows) {
