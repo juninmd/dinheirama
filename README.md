@@ -160,6 +160,16 @@ Menu lateral por objetivo (barra inferior no celular):
 
 O bundle inicial leva a casca, o Início e a casca da pesquisa quant; as outras telas (e os gráficos que só elas usam) são chunks próprios, baixados na primeira visita, ao passar o mouse ou focar o item do menu, ou quando o navegador fica ocioso. Tipografia, cores e alvos de toque seguem os tokens de `web/src/styles/theme.css` (texto a partir de 13px, contraste AA nos dois temas, alvos de 44px no celular).
 
+### Telas
+
+Início (desktop):
+
+![Tela inicial do Dinheirama](docs/evidence/ui-home.png)
+
+Pesquisa quantitativa — aba Backtest (desktop):
+
+![Aba Backtest da pesquisa quantitativa](docs/evidence/ui-quant-backtest.png)
+
 ## API
 
 Referência completa de endpoints, cache e comportamento em [`core/README.md`](core/README.md). Principais rotas:
@@ -215,14 +225,17 @@ cd core/training && python3 -m unittest test_splits   # split temporal com purga
 cd web && bun run build                               # typecheck + build do frontend
 ```
 
-Os testes usam dados sintéticos (`core/quant/test-helpers.ts`); os números reais devem ser conferidos rodando `/api/backtest` com acesso ao Yahoo/BCB. O CI em `.github/workflows` roda testes do core e build do web em push/pull request, além de um scan de segredos com [gitleaks](https://gitleaks.io/) a cada push para `main`/`master`.
+Os testes usam dados sintéticos (`core/quant/test-helpers.ts`); os números reais devem ser conferidos rodando `/api/backtest` com acesso ao Yahoo/BCB. O CI em `.github/workflows` roda testes do core e build do web em push/pull request (`validate.yml`), a validação central de PR (`central-validate.yml`), scan de segredos no histórico com [gitleaks](https://gitleaks.io/) e TruffleHog (`security.yml`), SAST de filesystem (`sast.yml`) e varredura de segredos em issues, PRs e comentários (`comments-scan.yml`). Todos os workflows usam os reusable workflows de `juninmd/base-actions@main` com `permissions` mínimas, `concurrency` nos fluxos de PR e actions de terceiros fixadas por SHA de commit. A evidência visual do endurecimento de CI está em [`docs/evidence/base-actions-guardrails.png`](docs/evidence/base-actions-guardrails.png).
 
 ## Deploy
 
 Imagens Docker são publicadas no GHCR pelos workflows e implantadas em K3s via GitOps com ArgoCD:
 
 - **Validate** — testes do core e build do web.
-- **Security Scan** — gitleaks.
+- **Central Validate** — validação central de PR via `reusable-validate`.
+- **Security Scan** — gitleaks/TruffleHog no histórico.
+- **SAST** — TruffleHog, Trivy, Semgrep e zizmor no filesystem.
+- **Comments Scan** — segredos em issues, PRs, reviews e comentários.
 - **Deploy** — build/push da aplicação e do trainer.
 
 Instância de referência: <https://dinheirama.antonio-code.duckdns.org>.
