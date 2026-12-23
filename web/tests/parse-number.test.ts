@@ -5,6 +5,7 @@ describe('parseBrNumber (formulário de alertas)', () => {
   test('milhar com ponto e decimal com vírgula', () => {
     expect(parseBrNumber('R$ 70.000')).toBe(70000)
     expect(parseBrNumber('1.234.567')).toBe(1234567)
+    expect(parseBrNumber('0.500')).toBe(0.5)
     expect(parseBrNumber('1.234,56')).toBe(1234.56)
     expect(parseBrNumber('42,50')).toBe(42.5)
   })
