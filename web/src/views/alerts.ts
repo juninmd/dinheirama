@@ -6,6 +6,7 @@ import { confirmDialog } from '../ui/dialog'
 import { GRID_MAIN_SIDE, STACK, emptyState, errorState, pill, sectionTitle, segmented, setBusy, skeleton, tickerInput, viewHeader } from '../ui/components'
 import { ACTION_LABEL, fmtBrl, fmtDateTime, fmtNum, isNum, isValidTicker, relTime, shortTicker, stripTags, toTicker } from '../ui/format'
 import { icon } from '../ui/icons'
+import { parseBrNumber } from '../ui/parse-number'
 import { toast } from '../ui/toast'
 
 const TYPE_LABEL: Record<AlertType, string> = { price: 'Preço', rsi: 'RSI (14)', ml_signal: 'Sinal da IA' }
@@ -64,13 +65,9 @@ export function createAlertsView(): View {
     updatePreview()
   }
 
-  /** Aceita "42,50", "42.50" e "1.234,56"; devolve null se não for número. */
+  /** Aceita "42,50", "42.50", "1.234,56" e "70.000"; devolve null se não for número. */
   function parseValue(): number | null {
-    let raw = valueInput.value.trim().replace(/^R\$\s*/i, '')
-    if (!raw) return null
-    if (raw.includes(',')) raw = raw.replace(/\./g, '').replace(',', '.')
-    const n = Number(raw)
-    return Number.isFinite(n) ? n : null
+    return parseBrNumber(valueInput.value)
   }
 
   function updatePreview(): void {
