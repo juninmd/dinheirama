@@ -13,6 +13,7 @@ import { TRADING_DAYS_YEAR, simpleReturns } from './stats.ts'
 import type { PriceFactorValues } from './factors.ts'
 import type { Fundamentals } from './fundamentals.ts'
 import type { Strategy, Weights } from './strategies.ts'
+import { envNumber } from '../env-number.ts'
 
 export interface BacktestConfig {
   initialCapital: number
@@ -51,7 +52,7 @@ export const DEFAULT_BACKTEST_CONFIG: BacktestConfig = {
   warmup: 253,
   cost: DEFAULT_COST_CONFIG,
   tax: DEFAULT_TAX_CONFIG,
-  riskFreeAnnual: Number(process.env.MC_RISK_FREE_RATE ?? 0.105),
+  riskFreeAnnual: envNumber(process.env.MC_RISK_FREE_RATE, 0.105),
   rebalanceBand: 0.005,
   delistingStaleDays: 20,
   delistingHaircut: 0.3,

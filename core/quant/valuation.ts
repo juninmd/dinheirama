@@ -3,6 +3,7 @@
 // Bancos/seguradoras: FCF não se aplica; usa-se desconto de dividendos (Gordon).
 
 import type { Fundamentals } from './fundamentals.ts'
+import { envNumber } from '../env-number.ts'
 
 export interface DcfAssumptions {
   /** Taxa livre de risco nominal em BRL (juro longo). */
@@ -15,8 +16,8 @@ export interface DcfAssumptions {
   years: number
 }
 
-export const DEFAULT_RISK_FREE = Number(process.env.DCF_RISK_FREE ?? 0.115)
-export const DEFAULT_ERP = Number(process.env.DCF_EQUITY_RISK_PREMIUM ?? 0.055)
+export const DEFAULT_RISK_FREE = envNumber(process.env.DCF_RISK_FREE, 0.115)
+export const DEFAULT_ERP = envNumber(process.env.DCF_EQUITY_RISK_PREMIUM, 0.055)
 export const MAX_TERMINAL_GROWTH = 0.045
 
 export function costOfEquity(a: Pick<DcfAssumptions, 'riskFree' | 'equityRiskPremium' | 'beta'>): number {
