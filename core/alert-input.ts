@@ -27,13 +27,14 @@ export function parseAlertInput(body: unknown): { ok: true; value: AlertInput } 
 }
 
 /**
- * Valor digitado em pt-BR: "42,50", "R$ 1.234,56", "42.50" e "70000". null se não for número.
+ * Valor digitado em pt-BR: "42,50", "R$ 1.234,56", "R$ 70.000", "42.50" e "70000". null se não for número.
  * Mesma regra do formulário do web (views/alerts.ts); parseFloat("42,50") dava 42.
  */
 export function parseBrNumber(input: string): number | null {
   let raw = input.trim().replace(/^R\$\s*/i, '')
   if (!raw) return null
-  if (raw.includes(',')) raw = raw.replace(/\./g, '').replace(',', '.')
+  // "70.000" e "1.234.567": pontos em grupos de 3 são milhar (como em core/quant/llm-guard.ts).
+  if (raw.includes(',') || /^-?\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, '').replace(',', '.')
   const n = Number(raw)
   return Number.isFinite(n) ? n : null
 }
