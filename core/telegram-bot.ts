@@ -2,6 +2,7 @@ import { buildPortfolio } from './index.ts'
 import { formatMessage, sendTelegram } from './telegram-daily.ts'
 import { escapeHtml, escapeHtmlClipped } from './telegram-html.ts'
 import { getAlerts, addAlert, deleteAlert } from './alerts-manager.ts'
+import { alertTypeFrom, parseBrNumber } from './alert-input.ts'
 
 // Bot interativo do Dinheirama: escuta comandos no Telegram via long-polling (getUpdates)
 // e responde com analises sob demanda, reusando o motor de /api/* do servidor local.
@@ -136,14 +137,8 @@ async function handleCreateAlert(chatId: number, args: string[]): Promise<void> 
   const rawVal = args.slice(3).join(' ').toLowerCase().trim()
 
   // Validate type
-  let type: 'price' | 'rsi' | 'ml_signal'
-  if (rawType === 'preco' || rawType === 'price') {
-    type = 'price'
-  } else if (rawType === 'rsi') {
-    type = 'rsi'
-  } else if (rawType === 'sinal' || rawType === 'signal' || rawType === 'ml_signal') {
-    type = 'ml_signal'
-  } else {
+  const type = alertTypeFrom(rawType)
+  if (!type) {
     await sendTelegram(`⚠️ Tipo de alerta inválido: <code>${escapeHtml(rawType)}</code>. Use <code>preco</code>, <code>rsi</code> ou <code>sinal</code>.`, chatId)
     return
   }
@@ -161,8 +156,8 @@ async function handleCreateAlert(chatId: number, args: string[]): Promise<void> 
       await sendTelegram(`⚠️ Condição inválida para tipo numérico: <code>${escapeHtml(rawCond)}</code>. Use <code>&gt;</code> ou <code>&lt;</code>.`, chatId)
       return
     }
-    const numVal = parseFloat(rawVal)
-    if (isNaN(numVal)) {
+    const numVal = parseBrNumber(rawVal)
+    if (numVal === null) {
       await sendTelegram(`⚠️ Valor numérico inválido: <code>${escapeHtml(rawVal)}</code>.`, chatId)
       return
     }
