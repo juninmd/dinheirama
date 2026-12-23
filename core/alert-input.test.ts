@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { parseAlertInput } from './alert-input.ts'
+import { alertTypeFrom, parseAlertInput, parseBrNumber } from './alert-input.ts'
 
 describe('parseAlertInput', () => {
   test('aceita alerta de preço e normaliza ticker e valor numérico em string', () => {
@@ -24,5 +24,33 @@ describe('parseAlertInput', () => {
     ['corpo não é objeto', null],
   ])('rejeita %s', (_name, body) => {
     expect(parseAlertInput(body).ok).toBe(false)
+  })
+})
+
+describe('parseBrNumber (valor do /alerta)', () => {
+  test('vírgula decimal e milhar com ponto', () => {
+    expect(parseBrNumber('42,50')).toBe(42.5)
+    expect(parseBrNumber('R$ 1.234,56')).toBe(1234.56)
+    expect(parseBrNumber('42.50')).toBe(42.5)
+    expect(parseBrNumber('70000')).toBe(70000)
+    expect(parseBrNumber('R$ 70.000')).toBe(70000)
+    expect(parseBrNumber('1.234.567')).toBe(1234567)
+    expect(parseBrNumber('0.500')).toBe(0.5)
+    expect(parseBrNumber('42.5')).toBe(42.5)
+  })
+  test('lixo e vazio não viram número', () => {
+    expect(parseBrNumber('70000abc')).toBeNull()
+    expect(parseBrNumber('')).toBeNull()
+    expect(parseBrNumber('abc')).toBeNull()
+  })
+})
+
+describe('alertTypeFrom', () => {
+  test('aceita preço com e sem acento', () => {
+    expect(alertTypeFrom('preço')).toBe('price')
+    expect(alertTypeFrom('PRECO')).toBe('price')
+    expect(alertTypeFrom('rsi')).toBe('rsi')
+    expect(alertTypeFrom('sinal')).toBe('ml_signal')
+    expect(alertTypeFrom('volume')).toBeNull()
   })
 })

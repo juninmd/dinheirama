@@ -25,3 +25,25 @@ export function parseAlertInput(body: unknown): { ok: true; value: AlertInput } 
   const issue = parsed.error.issues[0]
   return { ok: false, error: `${issue?.path.join('.') || 'body'}: ${issue?.message ?? 'invalid'}` }
 }
+
+/**
+ * Valor digitado em pt-BR: "42,50", "R$ 1.234,56", "R$ 70.000", "42.50" e "70000". null se não for número.
+ * Mesma regra do formulário do web (views/alerts.ts); parseFloat("42,50") dava 42.
+ */
+export function parseBrNumber(input: string): number | null {
+  let raw = input.trim().replace(/^R\$\s*/i, '')
+  if (!raw) return null
+  // "70.000" e "1.234.567": pontos em grupos de 3 são milhar (como em core/quant/llm-guard.ts).
+  if (raw.includes(',') || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, '').replace(',', '.')
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : null
+}
+
+/** Tipo do /alerta sem depender de acento: "preço", "preco" e "price" são o mesmo. */
+export function alertTypeFrom(raw: string): 'price' | 'rsi' | 'ml_signal' | null {
+  const t = raw.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  if (t === 'preco' || t === 'price') return 'price'
+  if (t === 'rsi') return 'rsi'
+  if (t === 'sinal' || t === 'signal' || t === 'ml_signal') return 'ml_signal'
+  return null
+}
