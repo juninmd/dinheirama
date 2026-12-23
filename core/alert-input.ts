@@ -34,7 +34,7 @@ export function parseBrNumber(input: string): number | null {
   let raw = input.trim().replace(/^R\$\s*/i, '')
   if (!raw) return null
   // "70.000" e "1.234.567": pontos em grupos de 3 são milhar (como em core/quant/llm-guard.ts).
-  if (raw.includes(',') || /^-?\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, '').replace(',', '.')
+  if (raw.includes(',') || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, '').replace(',', '.')
   const n = Number(raw)
   return Number.isFinite(n) ? n : null
 }

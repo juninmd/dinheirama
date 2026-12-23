@@ -35,6 +35,7 @@ describe('parseBrNumber (valor do /alerta)', () => {
     expect(parseBrNumber('70000')).toBe(70000)
     expect(parseBrNumber('R$ 70.000')).toBe(70000)
     expect(parseBrNumber('1.234.567')).toBe(1234567)
+    expect(parseBrNumber('0.500')).toBe(0.5)
     expect(parseBrNumber('42.5')).toBe(42.5)
   })
   test('lixo e vazio não viram número', () => {
