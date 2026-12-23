@@ -7,6 +7,7 @@
 // A otimização de carteira encolhe as médias (James-Stein) para não "premiar" o acaso do passado, e o
 // Kelly sugerido é fracionado (¼) e limitado, pois o Kelly pleno é extremamente sensível a erro de estimação.
 import { fractionalKelly, shrinkMeans } from './quant/portfolio.ts'
+import { envNumber } from './env-number.ts'
 
 export type McEngine = 'bootstrap' | 'gbm'
 
@@ -93,7 +94,7 @@ export const DEFAULT_MC_CONFIG: McConfig = {
   sims: 5000,
   seed: 20240101,
   engine: 'bootstrap',
-  riskFreeRate: Number(process.env.MC_RISK_FREE_RATE ?? 0.105),
+  riskFreeRate: envNumber(process.env.MC_RISK_FREE_RATE, 0.105),
 }
 
 const TRADING_DAYS_YEAR = 252

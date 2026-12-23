@@ -33,6 +33,7 @@ import { type FactLine, guardedExplain } from './quant/llm-guard.ts'
 import { IpsStore, loadPit, loadUniverseHistory, registerQuantRoutes } from './quant/routes.ts'
 import { adminWriteGuard } from './admin-guard.ts'
 import { type FactorTableRow, createQuantService } from './quant/service.ts'
+import { envNumber, normalizeUtcHour } from './env-number.ts'
 
 const app = new Hono()
 
@@ -187,7 +188,7 @@ const llmConfig = llmConfigFromEnv()
 const llm = createCachedLlm(createLlm(llmConfig))
 
 // ---- Camada quantitativa (fatores, backtest, carteira robusta, IPS, diário) ----
-const QUANT_RISK_FREE = Number(process.env.MC_RISK_FREE_RATE ?? 0.105)
+const QUANT_RISK_FREE = envNumber(process.env.MC_RISK_FREE_RATE, 0.105)
 const QUANT_DATA_DIR = process.env.QUANT_DATA_DIR || process.env.ALERTS_DIR || path.join(import.meta.dir, '..', 'data')
 let pitHistory: FundamentalsHistory | null = loadPit(QUANT_DATA_DIR).history
 let universeHistory: UniverseHistory | null = loadUniverseHistory(QUANT_DATA_DIR)
@@ -466,7 +467,7 @@ app.post('/api/analyze', async (c) => {
 })
 
 const CONCURRENCY_LIMIT = 5
-const MC_LOOKBACK_DAYS = Number(process.env.MC_LOOKBACK_DAYS ?? 365)
+const MC_LOOKBACK_DAYS = envNumber(process.env.MC_LOOKBACK_DAYS, 365, 1)
 const BARS_LOOKBACK_DAYS = Math.max(MC_LOOKBACK_DAYS, 90)
 
 interface DailyBar {
@@ -1041,11 +1042,6 @@ app.post('/api/alerts/test-telegram', async (c) => {
 
 // Agendador diario do envio da carteira ao Telegram (roda no servidor 24/7).
 // NOTIFY_UTC_HOUR define a hora UTC (default 11 = 08h BRT). Desativa sem TELEGRAM_*.
-function normalizeUtcHour(raw: string | number | undefined): number {
-  const value = Number(raw)
-  if (!Number.isFinite(value)) return 11
-  return ((Math.trunc(value) % 24) + 24) % 24
-}
 
 export function msUntilNextRun(utcHour: number): number {
   const hour = normalizeUtcHour(utcHour)
@@ -1080,7 +1076,7 @@ if (import.meta.main) {
   initModel()
   log('info', 'ML model init: ' + (isModelLoaded() ? 'loaded' : 'fallback'))
   // Start background alert checker (runs every 60s by default)
-  startAlertsCheckLoop(buildAssetSnapshot, Number(process.env.ALERT_CHECK_INTERVAL_MS ?? 60000))
+  startAlertsCheckLoop(buildAssetSnapshot, envNumber(process.env.ALERT_CHECK_INTERVAL_MS, 60000, 1000))
 }
 
 export default {
