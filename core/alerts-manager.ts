@@ -33,6 +33,8 @@ const ALERTS_FILE = path.join(ALERTS_DIR, 'alerts.json')
 const HISTORY_FILE = path.join(ALERTS_DIR, 'alerts_history.json')
 
 let alertsCache: Alert[] = []
+/** Versão do alerts.json que está em `alertsCache`; null = ainda não lido. */
+let alertsVersion: string | null = null
 let historyCache: AlertHistory[] = []
 let isChecking = false
 
@@ -47,11 +49,19 @@ function ensureDirExists() {
   }
 }
 
+/** Identifica o conteúdo em disco sem ler o arquivo; '' = não existe. O rename troca o inode a cada gravação. */
+function fileVersion(file: string): string {
+  const stat = fs.statSync(file, { throwIfNoEntry: false })
+  return stat ? `${stat.ino}:${stat.mtimeMs}:${stat.size}` : ''
+}
+
 // Write to a temp file and rename: a crash mid-write must never leave a truncated JSON that wipes every alert.
-function writeJsonAtomic(file: string, data: unknown): void {
+function writeJsonAtomic(file: string, data: unknown): string {
   const tmp = `${file}.${process.pid}.tmp`
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf-8')
+  const version = fileVersion(tmp) // o rename preserva inode, data e tamanho
   fs.renameSync(tmp, file)
+  return version
 }
 
 // Keep an unreadable file aside so the next save does not overwrite the user's data.
@@ -78,6 +88,8 @@ function readJsonArray<T>(file: string): T[] {
 
 export function loadAlerts(): Alert[] {
   ensureDirExists()
+  // Versão antes da leitura: uma gravação no meio do caminho provoca nova leitura, nunca dado velho.
+  alertsVersion = fileVersion(ALERTS_FILE)
   alertsCache = readJsonArray<Alert>(ALERTS_FILE)
   return alertsCache
 }
@@ -85,7 +97,7 @@ export function loadAlerts(): Alert[] {
 export function saveAlerts(): void {
   ensureDirExists()
   try {
-    writeJsonAtomic(ALERTS_FILE, alertsCache)
+    alertsVersion = writeJsonAtomic(ALERTS_FILE, alertsCache)
   } catch (err) {
     console.error('[alerts] Error writing alerts file:', err)
   }
@@ -106,8 +118,14 @@ export function saveHistory(): void {
   }
 }
 
+/**
+ * Alertas atuais. A API e o bot do Telegram são processos separados sobre o mesmo alerts.json: se o outro gravou,
+ * relê antes de responder. Sem isso, o servidor ignorava o alerta do bot e o apagava na gravação seguinte.
+ */
 export function getAlerts(): Alert[] {
-  return alertsCache.length ? alertsCache : loadAlerts()
+  const version = fileVersion(ALERTS_FILE)
+  const unchanged = alertsVersion !== null && (version === alertsVersion || version === '')
+  return unchanged ? alertsCache : loadAlerts()
 }
 
 export function getHistory(): AlertHistory[] {
@@ -199,7 +217,8 @@ export async function checkAlertsOnce(
     let stateChanged = false
     const history = getHistory()
 
-    for (const alert of activeAlerts) {
+    // Relê depois da espera pelas cotações: um alerta removido ou pausado nesse meio-tempo não dispara nem volta à lista.
+    for (const alert of getAlerts().filter(a => a.status === 'active')) {
       const snapshot = snapshots.get(alert.ticker)
       if (!snapshot) continue
 

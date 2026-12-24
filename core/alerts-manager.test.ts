@@ -53,4 +53,48 @@ describe('alerts-manager persistence', () => {
     `)
     expect(JSON.parse(out)).toEqual({ failed: true, triggered: 1 })
   })
+
+  describe('com o bot do Telegram em outro processo', () => {
+    const other = (code: string) =>
+      `Bun.spawnSync(['bun', '-e', ${JSON.stringify(`const m = await import(${JSON.stringify(mod)}); ${code}`)}]);`
+    const petr = `m.addAlert({ ticker: 'PETR4.SA', type: 'price', condition: 'above', value: 50 });`
+    const vale = `m.addAlert({ ticker: 'VALE3.SA', type: 'price', condition: 'below', value: 60 });`
+    const reset = () => fs.rmSync(file, { force: true })
+
+    test('vê o alerta criado pelo outro processo e não o apaga ao gravar', () => {
+      reset()
+      const out = run(`
+        ${petr}
+        ${other(vale)}
+        const seen = m.getAlerts().map(a => a.ticker);
+        m.addAlert({ ticker: 'ITUB4.SA', type: 'price', condition: 'above', value: 30 });
+        console.log(JSON.stringify(seen));
+      `)
+      expect(JSON.parse(out)).toEqual(['PETR4.SA', 'VALE3.SA'])
+      expect(JSON.parse(fs.readFileSync(file, 'utf-8')).map((a: { ticker: string }) => a.ticker)).toEqual(['PETR4.SA', 'VALE3.SA', 'ITUB4.SA'])
+    })
+
+    test('alerta removido durante a busca de cotações não dispara nem ressuscita', () => {
+      reset()
+      const out = run(`
+        ${petr}
+        const fired = await m.checkAlertsOnce(async () => {
+          ${other('m.deleteAlert(m.getAlerts()[0].id);')}
+          return { price: 60, rsi: null, action: 'hold' };
+        });
+        console.log(JSON.stringify({ fired: fired.length, left: m.getAlerts().length }));
+      `)
+      expect(JSON.parse(out)).toEqual({ fired: 0, left: 0 })
+    })
+
+    test('só relê o disco quando o arquivo muda', () => {
+      reset()
+      expect(run(`${petr} const a = m.getAlerts(); console.log(a === m.getAlerts());`)).toBe('true')
+    })
+
+    test('arquivo sumido (volume fora do ar) não zera os alertas em memória', () => {
+      reset()
+      expect(run(`${petr} (await import('fs')).rmSync(${JSON.stringify(file)}); console.log(m.getAlerts().length);`)).toBe('1')
+    })
+  })
 })
