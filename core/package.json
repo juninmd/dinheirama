@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start": "bun run index.ts",
+    "demo": "bun run demo.ts",
     "notify": "bun run telegram-daily.ts",
     "collect": "bun run training/collector.ts",
     "train": "python3 training/trainer.py",

@@ -3,8 +3,7 @@ import { serveStatic } from '@hono/bun'
 import { cors } from 'hono/cors'
 import { z } from 'zod'
 import { compress } from 'hono/compress'
-import YahooFinance from 'yahoo-finance2'
-const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] })
+import { getMarketSource } from './market-source.ts'
 import { CacheManager, mapPool } from './cache.ts'
 import { createBrapiQuoteSource } from './brapi.ts'
 import { createCachedLlm, createLlm, llmConfigFromEnv } from './llm'
@@ -35,7 +34,17 @@ import { adminWriteGuard } from './admin-guard.ts'
 import { type FactorTableRow, createQuantService } from './quant/service.ts'
 import { envNumber, normalizeUtcHour } from './env-number.ts'
 
+const { yahoo: yahooFinance, demo: isDemo } = getMarketSource()
+
 const app = new Hono()
+
+// Na demonstração, toda resposta leva a marca que faz o painel exibir o aviso de dados sintéticos.
+if (isDemo) {
+  app.use('/api/*', async (c, next) => {
+    await next()
+    c.header('x-dinheirama-demo', '1')
+  })
+}
 
 // JSON da API é verboso e muito compressível (backtest/fatores passam de 100 kB); estáticos já saem pré-comprimidos.
 // Fica antes de registerQuantRoutes: no Hono, middleware só cobre rotas registradas depois dele.
