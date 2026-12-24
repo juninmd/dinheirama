@@ -21,6 +21,7 @@ import {
   journalInputSchema,
 } from './journal.ts'
 import type { ConstructionMethod } from './portfolio.ts'
+import { computePosition, positionQuerySchema } from './position.ts'
 import type { QuantService } from './service.ts'
 import { DEFAULT_DIVIDEND_RULES, DEFAULT_TAX_RULES, computeTaxReport, dividendNet, jcpNet } from './tax.ts'
 import { SECTOR_BY_TICKER, UniverseHistory, parseUniverseHistoryCsv, normalizeTicker } from './universe.ts'
@@ -225,6 +226,17 @@ export function registerQuantRoutes(app: Hono, deps: QuantRouteDeps): void {
     } catch (error) {
       return fail(c, error, 'FACTORS_ERROR')
     }
+  })
+
+  app.get('/api/risk/position', c => {
+    const parsed = positionQuerySchema.safeParse(c.req.query())
+    if (!parsed.success) {
+      return c.json({ error: 'Parâmetros de dimensionamento inválidos', issues: parsed.error.issues.slice(0, 10), code: 'POSITION_INVALID' }, 400)
+    }
+    return c.json({
+      ...computePosition(parsed.data),
+      disclaimer: 'Ferramenta educacional de gestão de risco; não é recomendação de investimento.',
+    })
   })
 
   app.get('/api/backtest', async c => {

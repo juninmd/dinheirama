@@ -84,6 +84,16 @@ Perfil → restrições e aderência:
 - Objetivo escolhe o método: preservação → mínima variância; renda → ERC; equilíbrio/crescimento → HRP.
 - Checagens: maior posição, maior setor, perda no pior cenário (já considerando a fração em ações) e adequação do perfil.
 
+## Dimensionamento de posição (`quant/position.ts`, `GET /api/risk/position`)
+
+Position sizing por orçamento de risco: o risco aceito por operação (`riskPct` do capital) e a distância até o stop definem a quantidade; um teto por ativo (`maxPositionPct`, padrão 20%) evita concentração.
+
+- `risco por ação = entrada − stop` (stop obrigatoriamente abaixo da entrada).
+- `orçamento = capital × riskPct`; `qtd pelo risco = piso(orçamento ÷ risco por ação)`; `qtd pelo teto = piso(teto ÷ entrada)`.
+- Vale o menor dos dois; arredonda para baixo (não compra fração) e avisa quando o teto limita antes do risco ou quando nenhuma ação cabe no orçamento.
+- Com alvo opcional acima da entrada: relação risco/retorno = `(alvo − entrada) ÷ risco por ação`, ganho potencial até o alvo e taxa de acerto de equilíbrio = `risco ÷ (risco + ganho)`.
+- Não usa previsão de retorno nem dados de mercado: é uma calculadora determinística de risco educacional.
+
 ## Diário e calibração (`quant/journal.ts`)
 
 Registre, **antes** do resultado, a probabilidade (0,01–0,99) de o ativo superar o benchmark (ou o CDI) no horizonte. Ao vencer, o diário resolve com preços ajustados e calcula Brier score, Brier skill vs. a taxa-base, log loss, curva de confiabilidade e retorno excedente médio por ação. Com menos de ~30 previsões resolvidas, os números são ruído e o relatório avisa.
