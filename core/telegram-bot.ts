@@ -1,6 +1,7 @@
 import { buildPortfolio } from './index.ts'
 import { formatMessage, sendTelegram } from './telegram-daily.ts'
 import { escapeHtml, escapeHtmlClipped } from './telegram-html.ts'
+import { signalLabel } from './signal-label.ts'
 import { getAlerts, addAlert, deleteAlert } from './alerts-manager.ts'
 import { alertTypeFrom, parseBrNumber } from './alert-input.ts'
 
@@ -53,7 +54,7 @@ async function handleAnalyze(chatId: number, ticker: string): Promise<void> {
   }
   const d = await res.json() as any
   const header = [
-    `<b>📈 ${escapeHtml(d.ticker)}</b> (${d.assetClass}) — ${String(d.action).toUpperCase()} ${d.score}/100`,
+    `<b>📈 ${escapeHtml(d.ticker)}</b> (${d.assetClass}) — ${signalLabel(d.action)}, ${d.score}/100`,
     `Preço ${d.quote?.price?.toFixed?.(2) ?? 'N/A'} | RSI ${d.rsi?.toFixed?.(0) ?? 'N/A'} | risco ${d.risk}`,
     `Impacto: ${d.newsImpact?.label}/${d.newsImpact?.score}`,
     d.mlPrediction ? `ML: ${d.mlPrediction.label ?? d.mlPrediction.action ?? JSON.stringify(d.mlPrediction)}` : '',

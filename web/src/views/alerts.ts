@@ -4,7 +4,7 @@ import type { Action, Alert, AlertCondition, AlertHistory, AlertType, Integratio
 import { api } from '../ui/api'
 import { confirmDialog } from '../ui/dialog'
 import { GRID_MAIN_SIDE, STACK, emptyState, errorState, pill, sectionTitle, segmented, setBusy, skeleton, tickerInput, viewHeader } from '../ui/components'
-import { ACTION_LABEL, fmtBrl, fmtDateTime, fmtNum, isNum, isValidTicker, relTime, shortTicker, stripTags, toTicker } from '../ui/format'
+import { SIGNAL_LABEL, fmtBrl, fmtDateTime, fmtNum, isNum, isValidTicker, relTime, shortTicker, stripTags, toTicker } from '../ui/format'
 import { icon } from '../ui/icons'
 import { parseBrNumber } from '../ui/parse-number'
 import { toast } from '../ui/toast'
@@ -13,7 +13,7 @@ const TYPE_LABEL: Record<AlertType, string> = { price: 'Preço', rsi: 'RSI (14)'
 
 function describeRule(a: Pick<Alert, 'ticker' | 'type' | 'condition' | 'value'>): string {
   const t = shortTicker(a.ticker)
-  if (a.type === 'ml_signal') return `${t}: sinal da IA igual a “${ACTION_LABEL[a.value as Action] ?? String(a.value)}”`
+  if (a.type === 'ml_signal') return `${t}: sinal da IA igual a “${SIGNAL_LABEL[a.value as Action] ?? String(a.value)}”`
   const dir = a.condition === 'above' ? 'acima de' : 'abaixo de'
   const target = a.type === 'price' ? fmtBrl(Number(a.value)) : fmtNum(Number(a.value), 0)
   return `${t}: ${a.type === 'price' ? 'preço' : 'RSI'} ${dir} ${target}`
@@ -36,7 +36,7 @@ export function createAlertsView(): View {
   })
   const condition = h('select', { class: 'select', id: 'alert-condition' }, h('option', { value: 'above' }, 'ficar acima de'), h('option', { value: 'below' }, 'ficar abaixo de'))
   const valueInput = h('input', { class: 'input', id: 'alert-value', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'Ex.: 42,50' })
-  const signalSelect = h('select', { class: 'select', id: 'alert-signal' }, ...(['buy', 'hold', 'sell'] as const).map(a => h('option', { value: a }, ACTION_LABEL[a])))
+  const signalSelect = h('select', { class: 'select', id: 'alert-signal' }, ...(['buy', 'hold', 'sell'] as const).map(a => h('option', { value: a }, SIGNAL_LABEL[a])))
   const valueLabel = h('label', { for: 'alert-value' }, 'Valor (R$)')
   const conditionField = h('div', { class: 'field' }, h('label', { for: 'alert-condition' }, 'Disparar quando'), condition)
   const valueField = h('div', { class: 'field' }, valueLabel, valueInput)
@@ -77,7 +77,7 @@ export function createAlertsView(): View {
       return
     }
     if (type === 'ml_signal') {
-      preview.textContent = `Avisar quando o sinal da IA para ${shortTicker(t)} for “${ACTION_LABEL[signalSelect.value as Action]}”.`
+      preview.textContent = `Avisar quando o sinal da IA para ${shortTicker(t)} for “${SIGNAL_LABEL[signalSelect.value as Action]}”.`
       return
     }
     const n = parseValue()
@@ -197,7 +197,7 @@ export function createAlertsView(): View {
         toast(error instanceof Error ? error.message : 'Não foi possível excluir o alerta', 'error')
       }
     })
-    const lastChecked = a.lastCheckedValue !== null && a.lastCheckedValue !== undefined && a.lastCheckedValue !== '' ? (isNum(Number(a.lastCheckedValue)) && a.type !== 'ml_signal' ? fmtNum(Number(a.lastCheckedValue), 2) : String(a.lastCheckedValue)) : null
+    const lastChecked = a.lastCheckedValue !== null && a.lastCheckedValue !== undefined && a.lastCheckedValue !== '' ? (isNum(Number(a.lastCheckedValue)) && a.type !== 'ml_signal' ? fmtNum(Number(a.lastCheckedValue), 2) : (SIGNAL_LABEL[a.lastCheckedValue as Action] ?? String(a.lastCheckedValue))) : null
     return h(
       'article',
       { class: `grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3.5 border-b border-line px-1 py-3.5 last:border-b-0${a.status === 'disabled' ? ' opacity-75' : ''}` },

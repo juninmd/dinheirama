@@ -34,6 +34,7 @@ import { IpsStore, loadPit, loadUniverseHistory, registerQuantRoutes } from './q
 import { adminWriteGuard } from './admin-guard.ts'
 import { type FactorTableRow, createQuantService } from './quant/service.ts'
 import { envNumber, normalizeUtcHour } from './env-number.ts'
+import { signalLabel } from './signal-label.ts'
 
 const app = new Hono()
 
@@ -383,7 +384,7 @@ app.post('/api/analyze', async (c) => {
         { label: 'Ativo', display: `${snapshot.ticker} (${snapshot.name})` },
         { label: 'Preço', display: `R$ ${snapshot.price.toFixed(2)}`, numbers: [snapshot.price] },
         { label: 'Score (posto 0-100 no universo)', display: `${snapshot.score} (modelo ${snapshot.scoreModel ?? 'legacy'})`, numbers: [snapshot.score] },
-        { label: 'Sinal educacional', display: snapshot.action },
+        { label: 'Sinal educacional', display: signalLabel(snapshot.action) },
         { label: 'Risco por volatilidade', display: snapshot.risk },
         ...snapshot.rationale.map(line => ({ label: 'Leitura', display: line })),
         { label: 'Notícias/papers (não entram no score)', display: `${snapshot.newsImpact.label}: ${snapshot.newsImpact.summary}` },
@@ -391,7 +392,7 @@ app.post('/api/analyze', async (c) => {
       ]
 
       const fallbackText = [
-        `**Sinal do modelo (ranking relativo, não previsão):** ${snapshot.action.toUpperCase()} — score ${snapshot.score}/100, risco ${snapshot.risk}.`,
+        `**Sinal do modelo (ranking relativo, não previsão):** ${signalLabel(snapshot.action)} — score ${snapshot.score}/100, risco ${snapshot.risk}.`,
         '',
         `**Leitura:** ${snapshot.rationale.join(' ')}`,
         '',
@@ -589,7 +590,7 @@ function buildFactorRationale(row: FactorTableRow): string[] {
   const pct = (v: number | null, digits = 1) => (v === null ? 'n/d' : `${(v * 100).toFixed(digits)}%`)
   const out = [`Posto ${row.score}/100 no universo (${Math.round(row.coverage * 4)}/4 fatores com dado: valor, qualidade, momentum, baixa volatilidade).`]
   if (row.metrics.momentum12_1 !== null) out.push(`Momentum 12-1: ${pct(row.metrics.momentum12_1)}; volatilidade anual ${pct(row.metrics.vol, 0)}.`)
-  if (row.trendOk === false) out.push('Tendência absoluta negativa (momentum abaixo do CDI): sinal limitado a "manter".')
+  if (row.trendOk === false) out.push('Tendência absoluta negativa (momentum abaixo do CDI): sinal limitado a "neutro".')
   if (row.grahamMarginOfSafety !== null) out.push(`Margem de segurança sobre o número de Graham: ${pct(row.grahamMarginOfSafety, 0)}.`)
   if (row.metrics.piotroski !== null) out.push(`Piotroski F-Score: ${row.metrics.piotroski}/9.`)
   if (!row.hasFundamentals) out.push('Sem fundamentos disponíveis: score usa só momentum e baixa volatilidade.')
@@ -658,7 +659,7 @@ async function computePortfolio() {
     const facts: FactLine[] = [
       ...ranked.slice(0, 5).map(q => ({
         label: q.ticker,
-        display: `sinal ${q.action}, score ${q.score}/100, risco ${q.risk}, 30D ${q.historyChange.toFixed(1)}%`,
+        display: `sinal ${signalLabel(q.action)}, score ${q.score}/100, risco ${q.risk}, 30D ${q.historyChange.toFixed(1)}%`,
       })),
       ...mcLines,
     ]
@@ -666,7 +667,7 @@ async function computePortfolio() {
     const fallbackText = [
       '**Radar educacional de ações da B3** (ranking relativo por fatores; não é previsão nem recomendação)',
       '',
-      ...ranked.slice(0, 5).map((q, i) => `${i + 1}. **${q.ticker}** — sinal ${q.action.toUpperCase()} | score ${q.score}/100 | risco ${q.risk} | 30D ${q.historyChange.toFixed(1)}%.`),
+      ...ranked.slice(0, 5).map((q, i) => `${i + 1}. **${q.ticker}** — sinal ${signalLabel(q.action)} | score ${q.score}/100 | risco ${q.risk} | 30D ${q.historyChange.toFixed(1)}%.`),
       ...(monteCarlo
         ? [
             '',
@@ -821,7 +822,9 @@ app.get('/api/portfolio/montecarlo', async (c) => {
   }
 })
 
-function buildTrainingDrills(portfolio: AssetSnapshot[]): TrainingDrill[] {
+const RISK_LABEL: Record<AssetSnapshot['risk'], string> = { low: 'baixo', medium: 'médio', high: 'alto' }
+
+export function buildTrainingDrills(portfolio: AssetSnapshot[]): TrainingDrill[] {
   const ranked = [...portfolio].sort((a, b) => b.score - a.score)
   const candidates = [
     ...ranked.slice(0, 3),
@@ -831,18 +834,18 @@ function buildTrainingDrills(portfolio: AssetSnapshot[]): TrainingDrill[] {
   return candidates.map((asset, index) => ({
     id: `${asset.ticker}-${index + 1}`,
     ticker: asset.ticker,
-    prompt: `Decida se voce compraria, manteria ou venderia ${asset.ticker} nas proximas 24h.`,
+    prompt: `Como você lê ${asset.ticker} com estes dados?`,
     context: [
-      `Score ${asset.score}/100, acao sugerida ${asset.action}, risco ${asset.risk}.`,
-      `30D ${asset.historyChange.toFixed(1)}%, RSI ${asset.rsi?.toFixed(0) || 'N/A'}, variacao diaria ${asset.change?.toFixed(1) || 'N/A'}%.`,
+      `Score ${asset.score}/100, risco ${RISK_LABEL[asset.risk]}.`,
+      `30D ${asset.historyChange.toFixed(1)}%, RSI ${asset.rsi?.toFixed(0) || 'N/A'}, variação diária ${asset.change?.toFixed(1) || 'N/A'}%.`,
       `Impacto externo ${asset.newsImpact.label}/${asset.newsImpact.score}: ${asset.newsImpact.summary}`,
       ...asset.rationale.slice(0, 2),
     ],
     expectedDecision: asset.action,
     answer: [
-      `Decisao esperada: ${asset.action.toUpperCase()}.`,
+      `Leitura do modelo: ${signalLabel(asset.action)}.`,
       `Motivo: ${asset.rationale.join(' ')}`,
-      `Invalide a tese se o fluxo de noticias/papers mudar para bearish, se o volume confirmar rompimento contra a posicao ou se o RSI entrar em extremo oposto.`,
+      'Reveja a leitura se o fluxo de notícias e papers virar negativo, se o volume confirmar rompimento contrário ou se o RSI for ao extremo oposto.',
     ].join(' '),
   }))
 }

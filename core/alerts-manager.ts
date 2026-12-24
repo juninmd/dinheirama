@@ -1,6 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 import { mapPool } from './cache.ts'
+import { signalLabel } from './signal-label.ts'
 import { sendTelegram } from './telegram-daily.ts'
 
 export interface Alert {
@@ -239,7 +240,7 @@ export async function checkAlertsOnce(
           // Only trigger if last checked value was different, to avoid duplicate alerts every check
           if (alert.lastCheckedValue !== currentVal) {
             trigger = true
-            reason = `sinal mudou de ${alert.lastCheckedValue || 'N/A'} para ${currentVal.toUpperCase()}`
+            reason = `sinal do modelo mudou de ${signalLabel(alert.lastCheckedValue)} para ${signalLabel(currentVal)}`
           }
         }
       }
@@ -256,7 +257,7 @@ export async function checkAlertsOnce(
         alert.triggerCount += 1
         stateChanged = true
 
-        const message = `🚨 <b>Alerta Disparado!</b>\n\nAtivo: <b>${alert.ticker}</b>\nTipo: <code>${alert.type.toUpperCase()}</code>\nMotivo: ${reason}\n\n<i>Preço: ${snapshot.price?.toFixed(2) ?? 'N/A'} | RSI: ${snapshot.rsi?.toFixed(0) ?? 'N/A'} | Ação: ${snapshot.action.toUpperCase()}</i>`
+        const message = `🚨 <b>Alerta Disparado!</b>\n\nAtivo: <b>${alert.ticker}</b>\nTipo: <code>${alert.type.toUpperCase()}</code>\nMotivo: ${reason}\n\n<i>Preço: ${snapshot.price?.toFixed(2) ?? 'N/A'} | RSI: ${snapshot.rsi?.toFixed(0) ?? 'N/A'} | Sinal: ${signalLabel(snapshot.action)}</i>`
       
         const historyItem: AlertHistory = {
           id: 'hist_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).substring(4),

@@ -1,6 +1,7 @@
 import { buildPortfolio } from './index.ts'
 import { postTelegram } from './telegram-retry.ts'
 import { escapeHtml, escapeHtmlClipped } from './telegram-html.ts'
+import { signalLabel } from './signal-label.ts'
 
 // Envia o radar diario do Dinheirama para o Telegram, reusando o motor de /api/portfolio.
 // Rodar uma vez: bun run telegram-daily.ts (ou bun run notify).
@@ -18,7 +19,7 @@ export function formatMessage(result: Awaited<ReturnType<typeof buildPortfolio>>
     const price = q.price != null ? q.price.toFixed(2) : 'N/A'
     const chg30 = q.historyChange != null ? `${q.historyChange >= 0 ? '+' : ''}${q.historyChange.toFixed(1)}% 30D` : ''
     const rsi = q.rsi != null ? ` | RSI ${q.rsi.toFixed(0)}` : ''
-    return `• <b>${q.ticker}</b> — ${q.action.toUpperCase()} ${q.score}/100 | ${price} (${chg30})${rsi} | risco ${q.risk} | impacto ${q.newsImpact.label}/${q.newsImpact.score}`
+    return `• <b>${q.ticker}</b> — ${signalLabel(q.action)}, ${q.score}/100 | ${price} (${chg30})${rsi} | risco ${q.risk} | impacto ${q.newsImpact.label}/${q.newsImpact.score}`
   })
 
   return [

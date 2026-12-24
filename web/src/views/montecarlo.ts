@@ -4,7 +4,7 @@ import type { McCandidate, MonteCarloResponse } from '../types'
 import { api } from '../ui/api'
 import { type FrontierMark, frontierChart, percentileBand } from '../ui/charts'
 import { DISCLAIMER_INLINE, GRID_2, GRID_TILES, GRID_TILES_3, OUT, PARAM_GRID, STACK, emptyState, errorState, loadingPanel, pill, sectionTitle, segmented, setBusy, skeleton, statTile, viewHeader } from '../ui/components'
-import { ACTION_LABEL, TEXT_TONE, actionTone, fmtBrl, fmtNum, fmtPct, fmtPrice, fmtSignedPoints, relTime, shortTicker, signTone } from '../ui/format'
+import { SIGNAL_LABEL, TEXT_TONE, actionTone, fmtBrl, fmtNum, fmtPct, fmtPrice, fmtSignedPoints, relTime, shortTicker, signTone } from '../ui/format'
 import { icon } from '../ui/icons'
 import { toast } from '../ui/toast'
 
@@ -163,10 +163,10 @@ export function createMonteCarloView(): View {
         h('td', null, fmtSignedPoints(d.cvar95Pct, 1)),
         h('td', null, fmtNum(a.volatility.annualized, 1) + '%'),
         h('td', null, fmtPct(a.kellyFraction, 0)),
-        h('td', null, pill(actionTone(a.verdict), ACTION_LABEL[a.verdict]))
+        h('td', null, pill(actionTone(a.verdict), SIGNAL_LABEL[a.verdict]))
       )
     })
-    const head = ['Ativo', 'Preço', 'Retorno médio', 'Preço P5', 'Preço P50', 'Preço P95', 'Prob. lucro', 'CVaR 95%', 'Vol. anual', 'Kelly', 'Veredito']
+    const head = ['Ativo', 'Preço', 'Retorno médio', 'Preço P5', 'Preço P50', 'Preço P95', 'Prob. lucro', 'CVaR 95%', 'Vol. anual', 'Kelly', 'Leitura']
     const assets = h(
       'section',
       { class: 'card' },
