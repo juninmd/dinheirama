@@ -18,7 +18,7 @@ export function createQuantView(): View {
   const el = h('div', { class: STACK })
   const root = h('div', { class: 'quant-root card' })
   el.append(
-    viewHeader({ title: 'Pesquisa quantitativa', subtitle: 'Fatores, backtest, carteira robusta, IPS, dimensionamento de posição e diário de decisões. Ferramentas para estudar e testar ideias, sempre com as limitações à vista.' }),
+    viewHeader({ title: 'Pesquisa quantitativa', subtitle: 'Fatores, backtest, carteira robusta, IPS, dimensionamento de posição, imposto e diário de decisões. Ferramentas para estudar e testar ideias, sempre com as limitações à vista.' }),
     h('div', { class: 'flex items-start gap-3 rounded-md border border-line bg-info-soft px-4 py-3 text-sm leading-normal text-fg-2 [&_.icon]:mt-0.5 [&_.icon]:text-info' }, icon('info', 18), h('p', null, 'Resultados de backtest são históricos e carregam vieses (sobrevivência, dados e custos). Eles ajudam a estudar uma ideia — não a prometer retorno.')),
     root
   )

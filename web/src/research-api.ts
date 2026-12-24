@@ -28,6 +28,7 @@ export type FieldLabels = Record<string, string>
 function issueLines(issues: unknown, labels: FieldLabels): string[] {
   if (!Array.isArray(issues)) return []
   return issues.slice(0, 10).map(raw => {
+    if (typeof raw === 'string') return raw
     const issue = (raw ?? {}) as { path?: unknown; message?: unknown }
     const path = Array.isArray(issue.path) ? issue.path.map(String).join('.') : ''
     const label = labels[path] ?? (path || 'Dados')

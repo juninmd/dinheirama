@@ -155,6 +155,35 @@ describe('rotas quantitativas', () => {
     expect(bad.issues.length).toBeGreaterThan(0)
   })
 
+  test('POST /api/tax/report/csv apura IR a partir de texto e explica erros por linha', async () => {
+    const { app } = setup({ assets: [] })
+    const csv = 'data;ticker;lado;qtd;preco;taxas;tipo\n2024-01-02;PETR4;compra;1000;100;0;acao\n2024-02-05;PETR4;venda;1000;130;0;acao\n'
+    const ok = await app.request('/api/tax/report/csv', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: csv })
+    expect(ok.status).toBe(200)
+    const body = (await ok.json()) as any
+    const feb = body.months.find((m: any) => m.month === '2024-02')
+    expect(feb.swingAcoes.tax).toBeCloseTo(4500, 6)
+    expect(feb.irrfWithheld).toBeCloseTo(6.5, 6) // 0,005% sobre R$ 130 mil de vendas
+    expect(feb.darfDue).toBeCloseTo(4493.5, 6)
+    expect(body.totalTax).toBeCloseTo(4500, 6)
+    expect(body.disclaimer).toContain('confira com a Receita Federal')
+
+    const invalid = await app.request('/api/tax/report/csv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: '2024-01-02;PETR4;compra;100;38,50\n2024-02-30;PETR4;venda;100;45',
+    })
+    expect(invalid.status).toBe(400)
+    const bad = (await invalid.json()) as any
+    expect(bad.code).toBe('TAX_CSV_INVALID')
+    expect(bad.issues).toHaveLength(1)
+    expect(bad.issues[0]).toContain('Linha 2')
+
+    const empty = await app.request('/api/tax/report/csv', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '# sem operações' })
+    expect(empty.status).toBe(400)
+    expect(((await empty.json()) as any).code).toBe('TAX_CSV_EMPTY')
+  })
+
   test('GET /api/factors sem dados responde 503 em vez de inventar', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quant-'))
     dirs.push(dir)

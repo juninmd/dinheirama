@@ -24,6 +24,7 @@ import type { ConstructionMethod } from './portfolio.ts'
 import { computePosition, positionQuerySchema } from './position.ts'
 import type { QuantService } from './service.ts'
 import { DEFAULT_DIVIDEND_RULES, DEFAULT_TAX_RULES, computeTaxReport, dividendNet, jcpNet } from './tax.ts'
+import { parseTradesCsv } from './tax-csv.ts'
 import { SECTOR_BY_TICKER, UniverseHistory, parseUniverseHistoryCsv, normalizeTicker } from './universe.ts'
 import { z } from 'zod'
 
@@ -433,6 +434,22 @@ export function registerQuantRoutes(app: Hono, deps: QuantRouteDeps): void {
     const parsed = taxRequestSchema.safeParse(await c.req.json().catch(() => null))
     if (!parsed.success) return c.json({ error: 'Operações inválidas', issues: parsed.error.issues.slice(0, 5), code: 'TAX_INVALID' }, 400)
     const report = computeTaxReport(parsed.data.trades.map(t => ({ ...t, ticker: t.ticker.toUpperCase() })))
+    return c.json({
+      ...report,
+      disclaimer: 'Calculadora educacional baseada em regras simplificadas e configuráveis; confira com a Receita Federal ou um contador.',
+    })
+  })
+
+  app.post('/api/tax/report/csv', async c => {
+    const body = await c.req.text().catch(() => '')
+    const { trades, errors } = parseTradesCsv(body)
+    if (errors.length > 0) {
+      return c.json({ error: 'Operações inválidas no texto', issues: errors.slice(0, 10), code: 'TAX_CSV_INVALID' }, 400)
+    }
+    if (trades.length === 0) {
+      return c.json({ error: 'Nenhuma operação encontrada no texto', code: 'TAX_CSV_EMPTY' }, 400)
+    }
+    const report = computeTaxReport(trades)
     return c.json({
       ...report,
       disclaimer: 'Calculadora educacional baseada em regras simplificadas e configuráveis; confira com a Receita Federal ou um contador.',
