@@ -90,6 +90,24 @@ describe('backtest', () => {
     expect(small.totalTax).toBe(0)
   })
 
+  test('drawdowns acompanham o patrimônio líquido e batem com o drawdown máximo', () => {
+    const growth = (i: number) => {
+      if (i <= 300) return 10 * 1.001 ** i
+      if (i <= 350) return 10 * 1.001 ** 300 * (1 - 0.25 * ((i - 300) / 50))
+      return 10 * 1.001 ** 300 * 0.75 * 1.001 ** (i - 350)
+    }
+    const panel = panelOf({ A: growth })
+    const r = runBacktest(panel, hold('A'), noCost)!
+    expect(r.drawdowns.episodes).toBeGreaterThan(0)
+    expect(r.drawdowns.top[0]!.depth).toBeCloseTo(r.net.maxDrawdown, 6)
+    expect(r.drawdowns.top[0]!.recoveryDate).not.toBeNull()
+    expect(r.net.maxDrawdown).toBeLessThan(-0.2)
+
+    const up = runBacktest(panelOf({ B: i => 10 * 1.0005 ** i }), hold('B'), noCost)!
+    expect(up.drawdowns.episodes).toBe(0)
+    expect(up.drawdowns.top).toEqual([])
+  })
+
   test('toApiResult remove as séries diárias', () => {
     const panel = panelOf({ A: i => 10 * 1.0003 ** i })
     const r = runBacktest(panel, hold('A'), noCost)!

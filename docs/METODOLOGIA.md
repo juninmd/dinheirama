@@ -43,6 +43,7 @@ O score antigo (RSI + variação de 30 dias, que dava +25 a RSI > 70) é mantido
 - **IR no backtest:** o imposto do mês é reservado antes das compras (o caixa nunca fica negativo). O patrimônio final não deduz IR diferido sobre ganhos não realizados, nem tributa dividendos/JCP.
 - Estratégias comparadas: 1/N, score antigo, momentum 12−1 (com e sem momentum absoluto), baixa vol, multifator.
 - Métricas: CAGR, volatilidade, Sharpe e Sortino sobre CDI, drawdown máximo, Calmar, assimetria/curtose, VaR/CVaR 95%, acerto mensal, alfa/beta/information ratio vs Ibovespa, giro anual, custos e IR totais.
+- **Análise de drawdowns:** cada queda do patrimônio líquido é registrada como episódio (pico, vale, data de recuperação, profundidade em pregões de queda e de recuperação); a API devolve os 5 piores episódios, o drawdown atual, o tempo em drawdown e a maior recuperação. A aba Backtest mostra os episódios da estratégia escolhida junto com Sortino e Calmar líquidos.
 
 **Significância (`quant/metrics.ts`, `quant/validation.ts`):**
 - PSR: probabilidade de o Sharpe verdadeiro ser > 0, ajustada por assimetria, curtose e tamanho da amostra.
