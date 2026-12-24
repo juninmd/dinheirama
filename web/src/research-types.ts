@@ -442,3 +442,45 @@ export interface PositionResult {
   warnings: string[]
   disclaimer: string
 }
+
+// ---- Imposto (IR sobre operações e proventos) ------------------------------
+
+export interface TaxBucket {
+  sales: number
+  pnl: number
+  exemptGain: number
+  taxable: number
+  tax: number
+  lossCarryAfter: number
+}
+
+export interface TaxMonth {
+  month: string
+  swingAcoes: TaxBucket
+  swingEtf: TaxBucket
+  fii: TaxBucket
+  dayTrade: TaxBucket
+  irrfWithheld: number
+  totalTax: number
+  darfDue: number
+}
+
+export interface TaxReport {
+  months: TaxMonth[]
+  positions: Array<{ ticker: string; qty: number; avgCost: number }>
+  totalTax: number
+  warnings: string[]
+  disclaimer?: string
+}
+
+export interface TaxProventoItem {
+  gross: number
+  withheld: number
+  net: number
+  note: string
+}
+
+export interface TaxProventos {
+  jcp: TaxProventoItem
+  dividendos: TaxProventoItem
+}
