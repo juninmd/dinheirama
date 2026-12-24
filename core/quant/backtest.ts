@@ -7,6 +7,7 @@
 // - ressalvas (viés de sobrevivência etc.) acompanham todo resultado.
 
 import { CostBasisBook, DEFAULT_COST_CONFIG, DEFAULT_TAX_CONFIG, type CostConfig, type TaxConfig, monthlySwingTax, tradeCostRate } from './costs.ts'
+import { type DrawdownSummary, summarizeDrawdowns } from './drawdown.ts'
 import { type BenchmarkRelative, type PerformanceMetrics, benchmarkRelative, computeMetrics, deflatedSharpe, periodSharpe } from './metrics.ts'
 import { type PricePanel, averageDollarVolume, monthStartIndexes } from './panel.ts'
 import { TRADING_DAYS_YEAR, simpleReturns } from './stats.ts'
@@ -87,6 +88,8 @@ export interface BacktestResult {
   minCash: number
   avgPositions: number
   deflatedSharpe?: number
+  /** Piores episódios de queda do patrimônio líquido, com pico, vale e recuperação. */
+  drawdowns: DrawdownSummary
   equityCurve: Array<{ date: string; strategy: number; cdi: number; benchmark?: number }>
   caveats: string[]
   /** Séries diárias (a API não serializa). */
@@ -424,6 +427,7 @@ export function runBacktest(panel: PricePanel, strategy: Strategy, partial: Part
     delistings: net.delistings,
     minCash: net.minCash,
     avgPositions: net.returns.length > 0 ? net.positionsSum / net.returns.length : 0,
+    drawdowns: summarizeDrawdowns(net.dates, net.equity),
     equityCurve: downsample(curve, 400),
     caveats,
     series: { dates: net.dates, strategy: net.returns, rfDaily: net.rf, benchmark: benchReturns },

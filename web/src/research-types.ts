@@ -149,6 +149,27 @@ export interface EquityPoint {
   benchmark?: number
 }
 
+export interface DrawdownEpisode {
+  peakDate: string
+  troughDate: string
+  recoveryDate: string | null
+  depth: number
+  peakEquity: number
+  troughEquity: number
+  declineDays: number
+  recoveryDays: number | null
+  totalDays: number | null
+  ongoing: boolean
+}
+
+export interface DrawdownSummary {
+  top: DrawdownEpisode[]
+  episodes: number
+  currentDrawdown: number
+  timeInDrawdownPct: number
+  longestRecoveryDays: number | null
+}
+
 export interface BacktestResult {
   strategy: string
   label: string
@@ -168,6 +189,7 @@ export interface BacktestResult {
   delistings?: number
   avgPositions: number
   deflatedSharpe?: number
+  drawdowns?: DrawdownSummary
   equityCurve: EquityPoint[]
   caveats: string[]
 }

@@ -23,7 +23,7 @@ import {
   td,
   th,
 } from './research-dom'
-import type { BacktestReport, BacktestResult, PerformanceMetrics, TabModule } from './research-types'
+import type { BacktestReport, BacktestResult, DrawdownSummary, PerformanceMetrics, TabModule } from './research-types'
 
 /** Ressalvas gerais mostradas antes de qualquer execução (o backend envia a lista completa junto com o resultado). */
 const STATIC_CAVEATS = [
@@ -164,6 +164,77 @@ function equitySection(results: BacktestResult[]): HTMLElement {
   return box
 }
 
+function drawdownTable(d: DrawdownSummary): HTMLElement {
+  if (!Array.isArray(d.top) || d.top.length === 0) {
+    return notice('ok', 'Sem episódios de drawdown', 'O patrimônio líquido não chegou a ficar abaixo de um pico anterior no período.')
+  }
+  const head = h(
+    'thead',
+    null,
+    h(
+      'tr',
+      null,
+      th('Pico', { left: true }),
+      th('Vale', { left: true }),
+      th('Recuperação', { left: true }),
+      th('Profundidade', { title: 'Queda do pico ao vale.' }),
+      th('Queda (pregões)', { title: 'Pregões entre o pico e o vale.' }),
+      th('Recuperação (pregões)', { title: 'Pregões entre o vale e o retorno ao pico anterior.' }),
+      th('Total (pregões)', { title: 'Pregões entre o pico e a recuperação.' })
+    )
+  )
+  const body = h(
+    'tbody',
+    null,
+    ...d.top.map(e =>
+      h(
+        'tr',
+        null,
+        th(fmtDate(e.peakDate), { scope: 'row', left: true }),
+        td(fmtDate(e.troughDate)),
+        td(e.ongoing ? badge('warn', 'em curso', 'Ainda não recuperou o pico anterior.') : fmtDate(e.recoveryDate)),
+        td(fmtPct(e.depth), signClass(e.depth)),
+        td(fmtNum(e.declineDays, 0)),
+        td(e.recoveryDays === null ? '—' : fmtNum(e.recoveryDays, 0)),
+        td(e.totalDays === null ? '—' : fmtNum(e.totalDays, 0))
+      )
+    )
+  )
+  return tableWrap(h('table', { class: 'quant-table' }, h('caption', { class: 'sr-only' }, 'Piores episódios de drawdown'), head, body))
+}
+
+function drawdownsSection(results: BacktestResult[]): HTMLElement {
+  const box = h('div', { class: 'quant-drawdowns' })
+  const withData = results.filter(r => r.drawdowns)
+  if (withData.length === 0) {
+    box.appendChild(notice('info', 'Análise de drawdown indisponível', 'O servidor não retornou os episódios de queda para este resultado.'))
+    return box
+  }
+  const select = h('select', null, ...withData.map(r => h('option', { value: r.strategy }, r.label)))
+  const host = h('div', null)
+
+  const draw = (): void => {
+    const r = withData.find(x => x.strategy === select.value) ?? withData[0]!
+    const d = r.drawdowns as DrawdownSummary
+    const longest = d.longestRecoveryDays === null ? '—' : `${fmtNum(d.longestRecoveryDays, 0)} pregões`
+    host.replaceChildren(
+      statGrid(
+        statCard('Drawdown atual', fmtPct(d.currentDrawdown), 'quanto o patrimônio está abaixo do último pico', signClass(d.currentDrawdown)),
+        statCard('Tempo em drawdown', fmtPct(d.timeInDrawdownPct, 0), 'fração dos pregões abaixo do pico anterior'),
+        statCard('Maior recuperação', longest, 'pregões do vale até recuperar o pico mais lento'),
+        statCard('Episódios', String(d.episodes), 'quedas abaixo de um pico anterior no período'),
+        statCard('Sortino (líquido)', fmtNum(r.net?.sortino), 'retorno excedente por unidade de risco de queda'),
+        statCard('Calmar (líquido)', fmtNum(r.net?.calmar), 'CAGR ÷ |drawdown máximo|')
+      ),
+      drawdownTable(d)
+    )
+  }
+  select.addEventListener('change', draw)
+  box.append(h('div', { class: 'quant-toolbar' }, field('q-b-dd', 'Estratégia na análise de drawdown', select)), host)
+  draw()
+  return box
+}
+
 function robustnessSection(report: BacktestReport): HTMLElement {
   const box = h('div', { class: 'quant-robust' })
   const rob = report.robustness
@@ -248,6 +319,8 @@ function renderReport(report: BacktestReport, host: HTMLElement): void {
 
   host.appendChild(h('h4', { class: 'quant-subtitle' }, 'Curva de patrimônio'))
   host.appendChild(equitySection(results))
+  host.appendChild(h('h4', { class: 'quant-subtitle' }, 'Análise de drawdowns'))
+  host.appendChild(drawdownsSection(results))
   host.appendChild(robustnessSection(report))
 }
 
