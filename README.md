@@ -41,6 +41,7 @@ O Dinheirama acompanha um universo fixo de ações líquidas da B3 e organiza a 
 | Fundamentos ponto-no-tempo da CVM e universo histórico | `quant/cvm.ts`, `quant/universe.ts` |
 | Estresse histórico e cauda gorda | `quant/stress.ts` |
 | Perfil do investidor (IPS) e diário de decisões com Brier score | `quant/ips.ts`, `quant/journal.ts` |
+| Dimensionamento de posição pelo risco do stop (position sizing) | `quant/position.ts` |
 | IA que só explica números calculados | `quant/llm-guard.ts` |
 
 Metodologia, premissas e limitações: [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md).
@@ -50,7 +51,7 @@ Metodologia, premissas e limitações: [`docs/METODOLOGIA.md`](docs/METODOLOGIA.
 - **Radar B3** — ranking multifator com score, risco, RSI e impacto de notícias/papers.
 - **Pesquisa quant** — fatores, backtest com custos e IR, construção de carteira (HRP, ERC, mínima variância, Black-Litterman), estresse e valuation.
 - **Monte Carlo** — simulação por ativo e por carteira, com VaR/CVaR, drawdown, Sharpe e Kelly fracionado.
-- **IPS e diário** — perfil do investidor com restrições derivadas e registro de previsões com calibração (Brier score).
+- **IPS, posição e diário** — perfil do investidor com restrições derivadas, dimensionamento de posição pelo risco do stop (com teto por ativo e relação risco/retorno) e registro de previsões com calibração (Brier score).
 - **Alertas e Telegram** — alertas de preço, RSI ou sinal de ML, notificação diária e bot interativo.
 - **Treino de decisão** — cenários de comprar/manter/vender com contexto e resposta esperada.
 - **IA com guarda de fatos** — o LLM só explica números já calculados; respostas com números inventados ou promessas são descartadas.
@@ -153,7 +154,7 @@ Copie `.env.example` para `.env`. Nunca versione o `.env` real; em produção in
 Menu lateral por objetivo (barra inferior no celular):
 
 - **Descobrir:** Início, Analisar ativo, Radar B3
-- **Aprofundar:** Monte Carlo, Pesquisa quant (fatores, backtest, carteira robusta, IPS, diário), Notícias & papers
+- **Aprofundar:** Monte Carlo, Pesquisa quant (fatores, backtest, carteira robusta, IPS, posição, diário), Notícias & papers
 - **Praticar:** Treino de decisão, Alertas & Telegram
 
 `Ctrl/⌘ K` (ou `/`) abre a busca rápida: digite um ticker (`petr4` vira `PETR4.SA`) ou o nome de uma ferramenta. Toda tela tem URL própria (`#/analisar/PETR4.SA`, `#/quant/backtest`). O aviso de que o projeto é educacional fica fixo em todas as telas.
@@ -187,6 +188,7 @@ Referência completa de endpoints, cache e comportamento em [`core/README.md`](c
 | `GET` | `/api/factors` | Ranking multifator, Graham, Piotroski, Fórmula Mágica. |
 | `GET` | `/api/backtest` | Estratégias bruto vs líquido, vs Ibovespa e CDI, Sharpe deflacionado, ressalvas. |
 | `GET` | `/api/portfolio/construct` | Pesos por HRP/ERC/ivol/minvar/meanvar/Black-Litterman, estresse e aderência ao IPS. |
+| `GET` | `/api/risk/position` | Dimensionamento de posição: ações, risco no stop, teto por ativo e risco/retorno (`capital`, `riskPct`, `entry`, `stop`, `maxPositionPct`, `target`). |
 | `GET` | `/api/valuation/:ticker` | DCF/DDM com cenários e sensibilidade. |
 | `GET/PUT/DELETE` | `/api/ips` | Perfil do investidor e restrições derivadas. |
 | `GET/POST` | `/api/journal` | Diário de decisões; resolução e calibração em `/api/journal/resolve` e `/api/journal/calibration`. |

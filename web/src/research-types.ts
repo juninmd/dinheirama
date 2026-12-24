@@ -413,3 +413,32 @@ export interface JournalResponse {
   entries: JournalEntry[]
   calibration: CalibrationReport
 }
+
+// ---- Dimensionamento de posição (position sizing) --------------------------
+
+export interface PositionResult {
+  capital: number
+  riskPct: number
+  entry: number
+  stop: number
+  target: number | null
+  maxPositionPct: number
+  riskPerShare: number
+  stopDistancePct: number
+  riskBudget: number
+  maxPositionValue: number
+  qtyByRisk: number
+  qtyByCap: number
+  qty: number
+  limitedBy: 'risk' | 'position-cap'
+  positionValue: number
+  positionPct: number
+  riskAmount: number
+  riskPctActual: number
+  rewardPerShare: number | null
+  rewardRiskRatio: number | null
+  potentialProfit: number | null
+  breakEvenWinRatePct: number | null
+  warnings: string[]
+  disclaimer: string
+}

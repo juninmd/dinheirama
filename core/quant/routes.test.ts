@@ -138,6 +138,23 @@ describe('rotas quantitativas', () => {
     expect(body.notes.length).toBeGreaterThan(0)
   })
 
+  test('GET /api/risk/position dimensiona pelo risco, valida parâmetros e não exige dados externos', async () => {
+    const { app } = setup({ assets: [] })
+    const ok = await app.request('/api/risk/position?capital=50000&riskPct=1&entry=38.5&stop=35&target=46')
+    expect(ok.status).toBe(200)
+    const body = (await ok.json()) as any
+    expect(body.qty).toBe(142)
+    expect(body.limitedBy).toBe('risk')
+    expect(body.rewardRiskRatio).toBeCloseTo(7.5 / 3.5, 10)
+    expect(body.maxPositionPct).toBe(20)
+    expect(body.disclaimer).toContain('não é recomendação')
+    const invalid = await app.request('/api/risk/position?capital=50000&riskPct=1&entry=38.5&stop=40')
+    expect(invalid.status).toBe(400)
+    const bad = (await invalid.json()) as any
+    expect(bad.code).toBe('POSITION_INVALID')
+    expect(bad.issues.length).toBeGreaterThan(0)
+  })
+
   test('GET /api/factors sem dados responde 503 em vez de inventar', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'quant-'))
     dirs.push(dir)

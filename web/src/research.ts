@@ -7,6 +7,7 @@ import { h } from './research-dom'
 import { createFactorsTab } from './research-factors'
 import { createIpsTab } from './research-ips'
 import { createJournalTab } from './research-journal'
+import { createPositionTab } from './research-position'
 import { createPortfolioTab } from './research-portfolio'
 import type { TabContext, TabModule } from './research-types'
 
@@ -31,7 +32,7 @@ export interface ResearchOptions {
   onSelect?(id: string): void
 }
 
-export const QUANT_TABS = ['factors', 'backtest', 'portfolio', 'ips', 'journal']
+export const QUANT_TABS = ['factors', 'backtest', 'portfolio', 'ips', 'position', 'journal']
 
 export function initResearch(root: HTMLElement, options: ResearchOptions = {}): ResearchHandle {
   const entries: TabEntry[] = []
@@ -86,6 +87,7 @@ export function initResearch(root: HTMLElement, options: ResearchOptions = {}): 
   add('backtest', 'Backtest', createBacktestTab())
   add('portfolio', 'Carteira robusta', createPortfolioTab(ctx))
   add('ips', 'IPS', createIpsTab(ctx))
+  add('position', 'Posição', createPositionTab())
   add('journal', 'Diário', createJournalTab())
 
   root.append(tablist, panels)
