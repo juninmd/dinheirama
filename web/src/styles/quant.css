@@ -688,8 +688,15 @@
   min-height: 40px;
 }
 
-@media (max-width: 600px) {
+/* No celular as cinco abas quebram em linhas: rolando de lado, IPS e Diário ficavam escondidos sem nenhum sinal. */
+@media (max-width: 720px) {
+  .quant-tabs {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
   .quant-tab {
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 44px;
   }
 }
