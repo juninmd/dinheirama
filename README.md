@@ -24,14 +24,6 @@ Fatores, backtest com custos e IR, carteira robusta a risco, Monte Carlo e diár
 > **Aviso importante**
 > Projeto pessoal, feito para estudo. **Nada aqui é recomendação de investimento, de compra, de venda ou de alocação de patrimônio.** Sinais, rankings, carteiras e textos (inclusive os gerados por IA) vêm de modelos simplificados, com dados de terceiros que podem conter erros, e não consideram a sua situação pessoal. Desempenho passado, simulado ou em backtest não garante resultado futuro, e investir em ações pode causar perda de capital. O autor não é analista de valores mobiliários registrado na CVM.
 
-## Por que existe
-
-O Dinheirama acompanha um universo fixo de ações líquidas da B3 e organiza a pesquisa em torno de ideias consolidadas da literatura, sempre com validação estatística explícita. O objetivo é **entender e testar hipóteses**, não prever o mercado nem executar ordens.
-
-- **Mostra o custo da ideia.** Todo backtest aparece bruto e líquido, com corretagem, impacto e IR, contra Ibovespa e CDI.
-- **Desconfia de si mesmo.** Walk-forward, PBO e Sharpe deflacionado ficam ao lado do resultado bonito.
-- **Não inventa número.** Dado ausente reduz a cobertura ou responde 503; a IA só explica o que já foi calculado.
-
 ## Telas
 
 <table>
@@ -59,6 +51,30 @@ O Dinheirama acompanha um universo fixo de ações líquidas da B3 e organiza a 
 </details>
 
 `Ctrl/⌘ K` ou `/` abre a busca rápida: digite um ticker (`petr4` vira `PETR4.SA`) ou o nome de uma ferramenta. Toda tela tem URL própria, como `#/analisar/PETR4.SA` e `#/quant/backtest`.
+
+## Por que existe
+
+O Dinheirama acompanha um universo fixo de ações líquidas da B3 e organiza a pesquisa em torno de ideias consolidadas da literatura, sempre com validação estatística explícita. O objetivo é **entender e testar hipóteses**, não prever o mercado nem executar ordens.
+
+- **Mostra o custo da ideia.** Todo backtest aparece bruto e líquido, com corretagem, impacto e IR, contra Ibovespa e CDI.
+- **Desconfia de si mesmo.** Walk-forward, PBO e Sharpe deflacionado ficam ao lado do resultado bonito.
+- **Não inventa número.** Dado ausente reduz a cobertura ou responde 503; a IA só explica o que já foi calculado.
+
+| Ideia (fonte) | Código |
+|---|---|
+| Margem de segurança, número de Graham, F-Score de Piotroski | `quant/fundamentals.ts`, `quant/valuation.ts` |
+| Valor, qualidade, momentum 12-1 e baixa volatilidade; Fórmula Mágica | `quant/factors.ts` |
+| DCF com cenários e sensibilidade | `quant/valuation.ts` |
+| HRP, risk parity, Black-Litterman, covariância com encolhimento, Kelly fracionado | `quant/portfolio.ts`, `monte-carlo.ts` |
+| Backtest sem look-ahead, walk-forward, PBO, Sharpe probabilístico e deflacionado | `quant/backtest.ts`, `quant/validation.ts`, `quant/metrics.ts` |
+| Custos, impacto de mercado e IR (swing, day trade, ETF, FII, JCP) | `quant/costs.ts`, `quant/tax.ts` |
+| Fundamentos ponto-no-tempo da CVM e universo histórico | `quant/cvm.ts`, `quant/universe.ts` |
+| Estresse histórico e cauda gorda | `quant/stress.ts` |
+| Perfil do investidor (IPS) e diário de decisões com Brier score | `quant/ips.ts`, `quant/journal.ts` |
+| Dimensionamento de posição pelo risco do stop (position sizing) | `quant/position.ts` |
+| IA que só explica números calculados | `quant/llm-guard.ts` |
+
+Metodologia, premissas e limitações: [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md).
 
 ## Funcionalidades
 
@@ -130,22 +146,6 @@ A mesma `quant/factors.ts` alimenta o backtest e o score ao vivo. O sinal é cal
 |---|---|
 | `core/` | Bun, Hono e TypeScript. Modelo de ML opcional em Python com XGBoost (`core/training/`) |
 | `web/` | Vite, TypeScript sem framework e Tailwind CSS v4 |
-
-### De onde vem cada ideia
-
-| Ideia (fonte) | Código |
-|---|---|
-| Margem de segurança, número de Graham, F-Score de Piotroski | `quant/fundamentals.ts`, `quant/valuation.ts` |
-| Valor, qualidade, momentum 12-1 e baixa volatilidade; Fórmula Mágica | `quant/factors.ts` |
-| DCF com cenários e sensibilidade | `quant/valuation.ts` |
-| HRP, risk parity, Black-Litterman, covariância com encolhimento, Kelly fracionado | `quant/portfolio.ts`, `monte-carlo.ts` |
-| Backtest sem look-ahead, walk-forward, PBO, Sharpe probabilístico e deflacionado | `quant/backtest.ts`, `quant/validation.ts`, `quant/metrics.ts` |
-| Custos, impacto de mercado e IR (swing, day trade, ETF, FII, JCP) | `quant/costs.ts`, `quant/tax.ts` |
-| Fundamentos ponto-no-tempo da CVM e universo histórico | `quant/cvm.ts`, `quant/universe.ts` |
-| Estresse histórico e cauda gorda | `quant/stress.ts` |
-| Perfil do investidor (IPS) e diário de decisões com Brier score | `quant/ips.ts`, `quant/journal.ts` |
-| Dimensionamento de posição pelo risco do stop (position sizing) | `quant/position.ts` |
-| IA que só explica números calculados | `quant/llm-guard.ts` |
 
 ## Desenvolvimento
 
