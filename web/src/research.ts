@@ -9,6 +9,7 @@ import { createIpsTab } from './research-ips'
 import { createJournalTab } from './research-journal'
 import { createPositionTab } from './research-position'
 import { createPortfolioTab } from './research-portfolio'
+import { createRebalanceTab } from './research-rebalance'
 import { createTaxTab } from './research-tax'
 import type { TabContext, TabModule } from './research-types'
 
@@ -33,7 +34,7 @@ export interface ResearchOptions {
   onSelect?(id: string): void
 }
 
-export const QUANT_TABS = ['factors', 'backtest', 'portfolio', 'ips', 'position', 'tax', 'journal']
+export const QUANT_TABS = ['factors', 'backtest', 'portfolio', 'ips', 'position', 'rebalance', 'tax', 'journal']
 
 export function initResearch(root: HTMLElement, options: ResearchOptions = {}): ResearchHandle {
   const entries: TabEntry[] = []
@@ -89,6 +90,7 @@ export function initResearch(root: HTMLElement, options: ResearchOptions = {}): 
   add('portfolio', 'Carteira robusta', createPortfolioTab(ctx))
   add('ips', 'IPS', createIpsTab(ctx))
   add('position', 'Posição', createPositionTab())
+  add('rebalance', 'Rebalancear', createRebalanceTab())
   add('tax', 'Imposto', createTaxTab())
   add('journal', 'Diário', createJournalTab())
 
