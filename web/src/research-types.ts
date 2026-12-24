@@ -443,6 +443,43 @@ export interface PositionResult {
   disclaimer: string
 }
 
+// ---- Rebalanceamento de carteira -------------------------------------------
+
+export interface RebalanceRow {
+  ticker: string
+  qty: number
+  price: number
+  currentValue: number
+  currentWeightPct: number
+  targetWeightPct: number
+  targetValue: number
+  driftPctPoints: number
+  action: 'buy' | 'sell' | 'hold'
+  tradeQty: number
+  tradeValue: number
+  afterQty: number
+  afterValue: number
+  afterWeightPct: number
+}
+
+export interface RebalanceResult {
+  totalCurrent: number
+  contribution: number
+  totalAfter: number
+  investedAfter: number
+  buysValue: number
+  sellsValue: number
+  tradedValue: number
+  tradedPct: number
+  cashLeftover: number
+  maxDriftPctPoints: number
+  allowSells: boolean
+  bandPct: number
+  rows: RebalanceRow[]
+  warnings: string[]
+  disclaimer?: string
+}
+
 // ---- Imposto (IR sobre operações e proventos) ------------------------------
 
 export interface TaxBucket {

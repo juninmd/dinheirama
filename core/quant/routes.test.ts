@@ -155,6 +155,38 @@ describe('rotas quantitativas', () => {
     expect(bad.issues.length).toBeGreaterThan(0)
   })
 
+  test('GET /api/risk/rebalance calcula os ajustes a partir de texto e valida erros', async () => {
+    const { app } = setup({ assets: [] })
+    const positions = 'ticker;quantidade;preço;meta (%)\nPETR4;100;30,00;50\nVALE3;50;60,00;50'
+    const params = new URLSearchParams({ positions, contribution: '1000', band: '0' })
+    const ok = await app.request(`/api/risk/rebalance?${params.toString()}`)
+    expect(ok.status).toBe(200)
+    const body = (await ok.json()) as any
+    expect(body.totalAfter).toBe(7000)
+    expect(body.rows.map((r: any) => r.tradeQty)).toEqual([16, 8])
+    expect(body.disclaimer).toContain('não é recomendação')
+    expect(body.allowSells).toBe(true)
+
+    const noSells = new URLSearchParams({ positions, contribution: '1000', allowSells: '0' })
+    const partial = await app.request(`/api/risk/rebalance?${noSells.toString()}`)
+    expect(partial.status).toBe(200)
+    expect(((await partial.json()) as any).allowSells).toBe(false)
+
+    const invalid = await app.request(`/api/risk/rebalance?${new URLSearchParams({ positions: 'PETR4;100;30;50' }).toString()}`)
+    expect(invalid.status).toBe(400)
+    expect(((await invalid.json()) as any).code).toBe('REBALANCE_INVALID')
+
+    const badNumber = await app.request(
+      `/api/risk/rebalance?${new URLSearchParams({ positions, contribution: 'abc' }).toString()}`
+    )
+    expect(badNumber.status).toBe(400)
+    expect(((await badNumber.json()) as any).code).toBe('REBALANCE_INVALID')
+
+    const empty = await app.request('/api/risk/rebalance')
+    expect(empty.status).toBe(400)
+    expect(((await empty.json()) as any).code).toBe('REBALANCE_INVALID')
+  })
+
   test('POST /api/tax/report/csv apura IR a partir de texto e explica erros por linha', async () => {
     const { app } = setup({ assets: [] })
     const csv = 'data;ticker;lado;qtd;preco;taxas;tipo\n2024-01-02;PETR4;compra;1000;100;0;acao\n2024-02-05;PETR4;venda;1000;130;0;acao\n'

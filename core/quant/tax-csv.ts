@@ -3,6 +3,7 @@
 // Aceita `;`, tab ou `,` como separador, números em pt-BR (38,50) ou com ponto (38.50),
 // e sinônimos de lado (buy/compra/c, sell/venda/v) e tipo (acao/etf/fii).
 
+import { parseBrNumber } from './br-number.ts'
 import type { AssetKind, Trade } from './tax.ts'
 
 export interface ParsedTrades {
@@ -22,22 +23,6 @@ function isValidDate(value: string): boolean {
   const day = Number(match[3])
   const date = new Date(Date.UTC(year, month - 1, day))
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-}
-
-/** Converte número digitado em pt-BR ou com ponto decimal; devolve null se inválido. */
-function parseNumber(raw: string): number | null {
-  let value = raw.trim()
-  if (!value) return null
-  if (!/^-?\d[\d.,]*$/.test(value)) return null
-  if (value.includes(',')) {
-    // pt-BR: ponto separa milhar, vírgula separa decimais
-    if (!/^-?\d{1,3}(\.\d{3})*(,\d+)?$|^-?\d+(,\d+)?$/.test(value)) return null
-    value = value.replace(/\./g, '').replace(',', '.')
-  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(value)) {
-    value = value.replace(/\./g, '')
-  }
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
 }
 
 function parseSide(raw: string): Trade['side'] | null {
@@ -95,9 +80,9 @@ export function parseTradesCsv(text: string): ParsedTrades {
     const date = dateField ?? ''
     const ticker = (tickerField ?? '').toUpperCase()
     const side = parseSide(sideField ?? '')
-    const qty = parseNumber(qtyField ?? '')
-    const price = parseNumber(priceField ?? '')
-    const fees = feesField ? parseNumber(feesField) : 0
+    const qty = parseBrNumber(qtyField ?? '')
+    const price = parseBrNumber(priceField ?? '')
+    const fees = feesField ? parseBrNumber(feesField) : 0
     const kind = kindField ? parseKind(kindField) : 'acao'
 
     const issues: string[] = []

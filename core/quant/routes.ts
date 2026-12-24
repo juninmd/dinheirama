@@ -22,6 +22,7 @@ import {
 } from './journal.ts'
 import type { ConstructionMethod } from './portfolio.ts'
 import { computePosition, positionQuerySchema } from './position.ts'
+import { computeRebalance, parseRebalancePositions, rebalanceRequestSchema } from './rebalance.ts'
 import type { QuantService } from './service.ts'
 import { DEFAULT_DIVIDEND_RULES, DEFAULT_TAX_RULES, computeTaxReport, dividendNet, jcpNet } from './tax.ts'
 import { parseTradesCsv } from './tax-csv.ts'
@@ -237,6 +238,46 @@ export function registerQuantRoutes(app: Hono, deps: QuantRouteDeps): void {
     return c.json({
       ...computePosition(parsed.data),
       disclaimer: 'Ferramenta educacional de gestão de risco; não é recomendação de investimento.',
+    })
+  })
+
+  app.get('/api/risk/rebalance', c => {
+    const positionsText = c.req.query('positions') ?? ''
+    if (positionsText.length > 20_000) {
+      return c.json({ error: 'Lista de posições grande demais', code: 'REBALANCE_INVALID' }, 400)
+    }
+    const { positions, errors } = parseRebalancePositions(positionsText)
+    if (errors.length > 0) {
+      return c.json({ error: 'Posições inválidas', issues: errors.slice(0, 10), code: 'REBALANCE_INVALID' }, 400)
+    }
+    if (positions.length === 0) {
+      return c.json({ error: 'Informe ao menos uma posição (ticker;quantidade;preço;meta)', code: 'REBALANCE_INVALID' }, 400)
+    }
+    const optionalNum = (raw: string | undefined, fallback: number): number | null => {
+      if (raw === undefined || raw === '') return fallback
+      const v = Number(raw)
+      return Number.isFinite(v) ? v : null
+    }
+    const contribution = optionalNum(c.req.query('contribution'), 0)
+    const bandPct = optionalNum(c.req.query('band'), 0)
+    if (contribution === null || bandPct === null) {
+      return c.json({ error: 'Aporte ou banda inválidos', code: 'REBALANCE_INVALID' }, 400)
+    }
+    const parsed = rebalanceRequestSchema.safeParse({
+      positions,
+      contribution,
+      bandPct,
+      allowSells: c.req.query('allowSells') !== '0',
+    })
+    if (!parsed.success) {
+      return c.json(
+        { error: 'Parâmetros de rebalanceamento inválidos', issues: parsed.error.issues.slice(0, 10).map(issue => issue.message), code: 'REBALANCE_INVALID' },
+        400
+      )
+    }
+    return c.json({
+      ...computeRebalance(parsed.data),
+      disclaimer: 'Ferramenta educacional de planejamento; não é recomendação de investimento. Rebalancear gera custos e pode ter efeito fiscal.',
     })
   })
 
