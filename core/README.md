@@ -16,7 +16,7 @@ bun run demo                 # API na porta 3000 com dados sintéticos
 cd ../web && bun run dev     # painel em http://localhost:5173
 ```
 
-`demo.ts` troca o Yahoo, o BCB e os feeds por geradores (`demo-data.ts`) e recusa qualquer outro endereço. Ele também ignora as credenciais do `.env` (Telegram, LiteLLM, fast-news, brapi) e grava em `data/demo`. Cada resposta da API leva o cabeçalho `x-dinheirama-demo` e o painel mostra um aviso fixo: **nenhum número é real**. Não há variável de ambiente que ligue esse modo em `index.ts`. A verificação periódica de alertas não roda na demonstração.
+`demo.ts` troca o Yahoo, o BCB e os feeds por geradores (`demo-data.ts`) e recusa qualquer outro endereço. Ele também ignora as credenciais do `.env` (Telegram, LiteLLM, fast-news, brapi) e grava em `data/demo`. Cada resposta da API leva o cabeçalho `x-dinheirama-demo` e o painel mostra um aviso que acompanha a rolagem: **todos os números são sintéticos**. Não há variável de ambiente que ligue esse modo em `index.ts`. A verificação periódica de alertas não roda na demonstração.
 
 ## Rotas e autenticação
 
