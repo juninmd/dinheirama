@@ -1,4 +1,5 @@
 import { buildPortfolio } from './index.ts'
+import { withPtLabels } from './labels-pt.ts'
 import { postTelegram } from './telegram-retry.ts'
 import { escapeHtml, escapeHtmlClipped } from './telegram-html.ts'
 
@@ -12,7 +13,7 @@ const CHAT_ID = process.env.TELEGRAM_CHAT_ID
 export function formatMessage(result: Awaited<ReturnType<typeof buildPortfolio>>): string {
   const date = new Date().toLocaleDateString('pt-BR')
   const ranked = [...result.portfolio].sort((a, b) => b.score - a.score)
-  const top = ranked.slice(0, 5)
+  const top = ranked.slice(0, 5).map(withPtLabels)
 
   const lines = top.map((q) => {
     const price = q.price != null ? q.price.toFixed(2) : 'N/A'
