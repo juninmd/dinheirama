@@ -72,6 +72,7 @@ O Dinheirama acompanha um universo fixo de ações líquidas da B3 e organiza a 
 | Estresse histórico e cauda gorda | `quant/stress.ts` |
 | Perfil do investidor (IPS) e diário de decisões com Brier score | `quant/ips.ts`, `quant/journal.ts` |
 | Dimensionamento de posição pelo risco do stop (position sizing) | `quant/position.ts` |
+| Rebalanceamento da carteira com aporte, com ou sem vendas | `quant/rebalance.ts` |
 | IA que só explica números calculados | `quant/llm-guard.ts` |
 
 Metodologia, premissas e limitações: [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md).
