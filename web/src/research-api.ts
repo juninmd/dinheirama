@@ -96,6 +96,8 @@ export async function apiJson<T>(path: string, init: RequestInit = {}, options: 
         res = await fetch(path, { ...init, headers: { ...headers, ...(init.headers as Record<string, string> | undefined) }, signal: controller.signal })
       }
     }
+    // `bun run demo`: o aviso de dados sintéticos acompanha qualquer número que chegue à tela.
+    if (res.headers.get('x-dinheirama-demo') && typeof document !== 'undefined') document.documentElement.dataset.demo = ''
     status = res.status
     ok = res.ok
     text = await res.text()
