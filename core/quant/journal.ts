@@ -58,7 +58,18 @@ export class Journal {
   private load(): void {
     if (!this.file) return
     try {
-      if (fs.existsSync(this.file)) this.entries = JSON.parse(fs.readFileSync(this.file, 'utf8')) as JournalEntry[]
+      if (fs.existsSync(this.file)) {
+        const parsed: unknown = JSON.parse(fs.readFileSync(this.file, 'utf8'))
+        // JSON válido mas com formato errado (objeto, entradas sem createdAt)
+        // também é corrupção: sem esta trava, list()/add() quebravam com
+        // TypeError e nenhum backup era preservado.
+        const validEntry = (e: unknown): e is JournalEntry =>
+          typeof e === 'object' && e !== null && typeof (e as JournalEntry).createdAt === 'string'
+        if (!Array.isArray(parsed) || !parsed.every(validEntry)) {
+          throw new Error('journal file is not an array of entries')
+        }
+        this.entries = parsed
+      }
     } catch (error) {
       console.error('[journal] erro ao ler diário:', error)
       this.entries = []
