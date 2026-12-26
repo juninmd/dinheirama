@@ -24,7 +24,7 @@ Cross-sectional, no universo monitorado: winsorização (5%/95%), z-score por m�
 
 Instituições financeiras não usam EV/EBIT, FCF, ROIC nem alavancagem operacional.
 
-**Sinal educacional:** quintil superior com momentum absoluto positivo (retorno 12−1 > CDI do período, filtro de Antonacci) → `buy`; quintil inferior → `sell`; demais → `hold`. É um ranking relativo, não uma previsão. Notícias e papers não entram no score por não terem validação.
+**Sinal educacional:** quintil superior com momentum absoluto positivo (retorno 12−1 > CDI do período, filtro de Antonacci) → `buy`; quintil inferior → `sell`; demais → `hold`. As telas e o Telegram mostram esses códigos como **favorável**, **neutro** e **desfavorável**, porque descrevem a leitura do modelo, não uma ordem. É um ranking relativo, não uma previsão. Notícias e papers não entram no score por não terem validação.
 
 **Risco** é classificado por volatilidade anualizada e drawdown atual (e não mais por RSI).
 

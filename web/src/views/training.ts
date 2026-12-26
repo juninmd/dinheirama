@@ -3,7 +3,7 @@ import { hrefAnalyze, type Route, type View } from '../router'
 import type { Action, TrainingDrill, TrainingResponse } from '../types'
 import { api } from '../ui/api'
 import { OUT, STACK, emptyState, errorState, loadingPanel, pill, setBusy, skeleton, viewHeader } from '../ui/components'
-import { ACTION_LABEL, type Tone, actionTone, relTime, shortTicker } from '../ui/format'
+import { SIGNAL_LABEL, type Tone, actionTone, relTime, shortTicker } from '../ui/format'
 import { icon } from '../ui/icons'
 import { toast } from '../ui/toast'
 
@@ -43,7 +43,7 @@ export function createTrainingView(): View {
       emptyState({
         icon: 'cap',
         title: 'Hora de treinar o olhar',
-        text: 'Vamos montar cenários com as ações de maior e menor score do momento. Para cada um você escolhe comprar, manter ou vender e compara com a leitura do modelo.',
+        text: 'Vamos montar cenários com as ações de maior e menor score do momento. Para cada um você diz se a leitura é favorável, neutra ou desfavorável e compara com a do modelo.',
         action: h('button', { type: 'button', class: 'btn btn-primary btn-lg', onClick: () => void load() }, icon('cap', 20), 'Começar treino'),
       })
     )
@@ -114,7 +114,7 @@ export function createTrainingView(): View {
         'button',
         { type: 'button', class: `${CHOICE_BASE} ${CHOICE_ICON[actionTone(a)]}${chosen ? ' border-brand bg-brand-soft disabled:opacity-100' : ''}${expected ? ' border-dashed border-info disabled:opacity-100' : ''}`, disabled: answer !== undefined, 'aria-pressed': chosen ? 'true' : 'false', onClick: () => choose(drill, a) },
         icon(a === 'buy' ? 'up' : a === 'sell' ? 'down' : 'activity', 22),
-        h('strong', null, ACTION_LABEL[a]),
+        h('strong', null, SIGNAL_LABEL[a]),
         expected ? h('span', { class: 'absolute -top-2.5 rounded-full border border-info bg-surface px-[9px] py-px text-2xs font-bold text-info' }, 'modelo') : null
       )
     })
@@ -123,7 +123,7 @@ export function createTrainingView(): View {
     if (answer !== undefined) {
       const ok = answer !== 'revealed' && agreed(drill)
       const tone = answer === 'revealed' ? 'info' : ok ? 'pos' : 'warn'
-      const title = answer === 'revealed' ? `Leitura do modelo: ${ACTION_LABEL[drill.expectedDecision]}` : ok ? `Você concordou com o modelo: ${ACTION_LABEL[drill.expectedDecision]}` : `O modelo leu diferente: ${ACTION_LABEL[drill.expectedDecision]}`
+      const title = answer === 'revealed' ? `Leitura do modelo: ${SIGNAL_LABEL[drill.expectedDecision]}` : ok ? `Você concordou com o modelo: ${SIGNAL_LABEL[drill.expectedDecision]}` : `O modelo leu diferente: ${SIGNAL_LABEL[drill.expectedDecision]}`
       feedback = h(
         'div',
         { class: `grid gap-2.5 rounded-md border border-l-4 border-line px-[18px] py-4 outline-none ${FEEDBACK[tone]}`, role: 'status', tabindex: -1, id: 'train-feedback' },
@@ -142,7 +142,7 @@ export function createTrainingView(): View {
         h('div', { class: 'flex flex-wrap gap-2' }, pill('neutral', `Cenário ${index + 1} de ${drills.length}`), pill('info', shortTicker(drill.ticker))),
         h('h2', { class: 'max-w-[40ch] text-[clamp(1.25rem,1rem+1vw,1.625rem)] leading-tight font-bold' }, drill.prompt),
         h('ul', { class: 'check-list' }, ...drill.context.map(c => h('li', { class: 'rounded-md bg-surface-2 px-3.5 py-2.5' }, icon('activity', 16), h('span', null, c)))),
-        h('div', { class: 'grid grid-cols-3 gap-3 max-xs:grid-cols-1', role: 'group', 'aria-label': 'Sua decisão' }, ...decisions),
+        h('div', { class: 'grid grid-cols-3 gap-3 max-xs:grid-cols-1', role: 'group', 'aria-label': 'Sua leitura' }, ...decisions),
         answer === undefined ? h('button', { type: 'button', class: 'btn btn-ghost', onClick: () => choose(drill, 'revealed') }, icon('info', 16), 'Ver a resposta sem escolher') : null,
         feedback
       ),

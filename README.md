@@ -84,7 +84,7 @@ Metodologia, premissas e limitações: [`docs/METODOLOGIA.md`](docs/METODOLOGIA.
 - **Monte Carlo** — simulação por ativo e por carteira, com VaR/CVaR, drawdown, Sharpe e Kelly fracionado.
 - **IPS, posição e diário** — perfil do investidor com restrições derivadas, dimensionamento de posição pelo risco do stop (com teto por ativo e relação risco/retorno) e registro de previsões com calibração (Brier score).
 - **Alertas e Telegram** — alertas de preço, RSI ou sinal de ML, notificação diária e bot interativo.
-- **Treino de decisão** — cenários de comprar/manter/vender com contexto e resposta esperada.
+- **Treino de decisão** — cenários para ler como favorável, neutro ou desfavorável, com contexto e a leitura do modelo.
 - **IA com guarda de fatos** — o LLM só explica números já calculados; respostas com números inventados ou promessas são descartadas.
 - **Dashboard** — Vite + Tailwind, tema claro/escuro, busca rápida (`Ctrl/⌘ K`) e URL própria por tela.
 

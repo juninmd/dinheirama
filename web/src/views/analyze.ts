@@ -1,6 +1,6 @@
 import { h } from '../research-dom'
 import { hrefAlert, hrefAnalyze, hrefNews, navigate, type Route, type View } from '../router'
-import { POPULAR, ACTION_LABEL, TEXT_TONE, RISK_LABEL, SENTIMENT_LABEL, actionTone, companyName, fmtChange, fmtNum, fmtPrice, isNum, isValidTicker, relTime, riskTone, rsiLabel, rsiTone, sentimentTone, shortTicker, signTone, toTicker } from '../ui/format'
+import { POPULAR, SIGNAL_LABEL, TEXT_TONE, RISK_LABEL, SENTIMENT_LABEL, actionTone, companyName, fmtChange, fmtNum, fmtPrice, isNum, isValidTicker, relTime, riskTone, rsiLabel, rsiTone, sentimentTone, shortTicker, signTone, toTicker } from '../ui/format'
 import { recents } from '../store'
 import type { AnalyzeResponse, HistoryBar } from '../types'
 import { api, post } from '../ui/api'
@@ -144,7 +144,7 @@ export function createAnalyzeView(): View {
       'section',
       { class: 'card' },
       h('h3', { class: 'card-label' }, 'Sinal do modelo'),
-      h('div', { class: 'flex items-center gap-5' }, scoreRing(data.score, actionT), h('div', { class: 'grid justify-items-start gap-2.5 [&_.pill]:px-3.5 [&_.pill]:py-1.5 [&_.pill]:text-md' }, pill(actionT, ACTION_LABEL[data.action], { icon: data.action === 'buy' ? 'up' : data.action === 'sell' ? 'down' : 'activity' }), pill(riskTone(data.risk), `Risco ${RISK_LABEL[data.risk]}`, { icon: 'shield' }))),
+      h('div', { class: 'flex items-center gap-5' }, scoreRing(data.score, actionT), h('div', { class: 'grid justify-items-start gap-2.5 [&_.pill]:px-3.5 [&_.pill]:py-1.5 [&_.pill]:text-md' }, pill(actionT, SIGNAL_LABEL[data.action], { icon: data.action === 'buy' ? 'up' : data.action === 'sell' ? 'down' : 'activity' }), pill(riskTone(data.risk), `Risco ${RISK_LABEL[data.risk]}`, { icon: 'shield' }))),
       h('p', { class: 'card-note' }, 'Score de 0 a 100 que combina tendência, RSI, variação e notícias. É um ranking do modelo, não uma previsão.')
     )
 
