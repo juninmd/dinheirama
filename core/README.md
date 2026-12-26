@@ -43,13 +43,14 @@ Rotas de escrita (`/api/ips`, `/api/journal`, `/api/fundamentals`, `/api/univers
 - `GET /api/factors` ranking multifator (valor, qualidade, momentum, baixa vol), Graham, Piotroski
 - `GET /api/backtest?years=8&topN=8&costs=1&tax=1` estratégias bruto vs líquido, vs Ibovespa/CDI, Sharpe deflacionado, robustez walk-forward, ressalvas
 - `GET /api/portfolio/construct?method=hrp|erc|ivol|minvar|meanvar|bl&maxWeight=0.15&maxSector=0.35&stress=1` carteira robusta, estresse e aderência ao IPS
+- `GET /api/risk/position?capital=&riskPct=&entry=&stop=` dimensionamento de posição pelo risco do stop (opcionais: `maxPositionPct`, `target`)
 - `GET /api/valuation/:ticker` DCF/DDM com cenários e sensibilidade
 - `GET|PUT|DELETE /api/ips` perfil do investidor (IPS) e restrições derivadas
 - `GET|POST /api/journal`, `DELETE /api/journal/:id`, `POST /api/journal/resolve`, `GET /api/journal/calibration` diário de decisões e calibração (Brier)
 - `POST /api/fundamentals/cvm/sync` (`{from,to}`), `PUT|GET /api/fundamentals/pit` fundamentos ponto-no-tempo (CVM DFP+FCA ou CSV `ticker,asOf,availableAt,...`)
 - `PUT|GET|DELETE /api/universe/history` pertencimento histórico ao universo (CSV `ticker,from,to`)
 - `GET /api/universe` setores por ticker
-- `POST /api/tax/report`, `GET /api/tax/rules`, `GET /api/tax/proventos` calculadora de IR (swing, day trade, ETF, FII), JCP e dividendos
+- `POST /api/tax/report`, `POST /api/tax/report/csv`, `GET /api/tax/rules`, `GET /api/tax/proventos` calculadora de IR (swing, day trade, ETF, FII), JCP e dividendos
 
 Metodologia, premissas e limitações: [`../docs/METODOLOGIA.md`](../docs/METODOLOGIA.md). Projeto pessoal e educacional; não é recomendação de investimento.
 
