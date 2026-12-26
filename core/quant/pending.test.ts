@@ -380,6 +380,17 @@ describe('tetos inviáveis, IPS e PIT (revisão)', () => {
     fs.rmSync(dir, { recursive: true, force: true })
   })
 })
+test('journal com JSON válido mas formato errado não quebra list()/add()', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jr-'))
+  const file = path.join(dir, 'journal.json')
+  for (const content of ['{"a":1}', '[null]', '[{"ticker":"PETR4.SA"}]', '"texto"']) {
+    fs.writeFileSync(file, content)
+    const j = new Journal(file)
+    expect(j.list()).toEqual([])
+  }
+  expect(fs.readdirSync(dir).some((f: string) => f.startsWith('journal.json.corrupt-'))).toBe(true)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
 
 // ---------- rotas ----------
 const dirs: string[] = []
