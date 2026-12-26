@@ -5,7 +5,8 @@ import type { Action, Risk, Sentiment } from '../types'
 
 export { NA, fmtBrl, fmtBrlCompact, fmtDate, fmtDateTime, fmtMult, fmtNum, fmtPct, fmtSigned, fmtSignedPct, fmtSignedPoints, isNum } from '../research-dom'
 
-export const ACTION_LABEL: Record<Action, string> = { buy: 'Comprar', hold: 'Manter', sell: 'Vender' }
+/** Leitura do modelo, nunca uma ordem (regra zero do AGENTS.md). Os códigos da API seguem buy/hold/sell. */
+export const SIGNAL_LABEL: Record<Action, string> = { buy: 'Favorável', hold: 'Neutro', sell: 'Desfavorável' }
 export const RISK_LABEL: Record<Risk, string> = { low: 'baixo', medium: 'médio', high: 'alto' }
 export const SENTIMENT_LABEL: Record<Sentiment, string> = { bullish: 'Positivo', bearish: 'Negativo', neutral: 'Neutro' }
 

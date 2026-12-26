@@ -3,7 +3,7 @@ import { hrefAnalyze, type Route, type View } from '../router'
 import type { Action, PortfolioResponse, RadarStock } from '../types'
 import { api } from '../ui/api'
 import { DISCLAIMER_INLINE, GRID_TILES, OUT, STACK, TOOLBAR, emptyState, errorState, loadingPanel, pill, richText, sectionTitle, segmented, setBusy, skeleton, statTile, viewHeader } from '../ui/components'
-import { ACTION_LABEL, BG_TONE, type Tone, RISK_LABEL, TEXT_TONE, actionTone, fmtChange, fmtNum, fmtPrice, isNum, relTime, riskTone, rsiTone, shortTicker, signTone } from '../ui/format'
+import { SIGNAL_LABEL, BG_TONE, type Tone, RISK_LABEL, TEXT_TONE, actionTone, fmtChange, fmtNum, fmtPrice, isNum, relTime, riskTone, rsiTone, shortTicker, signTone } from '../ui/format'
 import { icon } from '../ui/icons'
 import { toast } from '../ui/toast'
 import { watchToggle } from '../ui/watch'
@@ -102,7 +102,7 @@ export function createRadarView(): View {
         { class: 'flex items-center gap-2.5' },
         rankEl,
         h('a', { class: 'group grid min-w-0 flex-1 text-fg no-underline', href: hrefAnalyze(stock.ticker) }, h('strong', { class: 'text-lg tracking-[-0.01em] group-hover:text-brand' }, shortTicker(stock.ticker)), h('span', { class: 'truncate text-xs text-fg-3' }, stock.name && stock.name !== stock.ticker ? stock.name : 'Ação da B3')),
-        pill(aT, ACTION_LABEL[stock.action]),
+        pill(aT, SIGNAL_LABEL[stock.action]),
         watchToggle(stock.ticker)
       ),
       h('div', { class: 'flex items-baseline justify-between gap-2' }, h('strong', { class: 'text-[1.375rem] tracking-[-0.02em] tabular-nums' }, fmtPrice(stock.price)), h('span', { class: `inline-flex items-center gap-1 text-sm font-semibold tabular-nums ${TEXT_TONE[tone]}` }, tone === 'pos' ? icon('up', 14) : tone === 'neg' ? icon('down', 14) : null, `${fmtChange(stock.change)} hoje`)),
@@ -145,9 +145,9 @@ export function createRadarView(): View {
       'div',
       { class: GRID_TILES },
       statTile('Ações analisadas', String(data.tickersAnalyzed), `atualizado ${relTime(fetchedAt)}`),
-      statTile('Sinal “comprar”', String(count('buy')), 'score alto', { tone: 'pos' }),
-      statTile('Sinal “manter”', String(count('hold')), 'score intermediário', { tone: 'warn' }),
-      statTile('Sinal “vender”', String(count('sell')), 'score baixo', { tone: 'neg' }),
+      statTile('Leitura favorável', String(count('buy')), 'score alto', { tone: 'pos' }),
+      statTile('Leitura neutra', String(count('hold')), 'score intermediário', { tone: 'warn' }),
+      statTile('Leitura desfavorável', String(count('sell')), 'score baixo', { tone: 'neg' }),
       best ? statTile('Maior score', shortTicker(best.ticker), `${Math.round(best.score)}/100`) : null
     )
 
@@ -160,9 +160,9 @@ export function createRadarView(): View {
       },
       options: [
         { value: 'all', label: 'Todas', count: list.length },
-        { value: 'buy', label: 'Comprar', count: count('buy') },
-        { value: 'hold', label: 'Manter', count: count('hold') },
-        { value: 'sell', label: 'Vender', count: count('sell') },
+        { value: 'buy', label: SIGNAL_LABEL.buy, count: count('buy') },
+        { value: 'hold', label: SIGNAL_LABEL.hold, count: count('hold') },
+        { value: 'sell', label: SIGNAL_LABEL.sell, count: count('sell') },
       ],
     })
     const sortSelect = h('select', { class: 'select w-auto', 'aria-label': 'Ordenar por' }, ...SORTS.map(s => h('option', { value: s.key, selected: s.key === sortKey }, s.label)))
