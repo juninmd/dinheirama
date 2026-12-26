@@ -3,6 +3,7 @@ import { formatMessage, sendTelegram } from './telegram-daily.ts'
 import { escapeHtml, escapeHtmlClipped } from './telegram-html.ts'
 import { getAlerts, addAlert, deleteAlert } from './alerts-manager.ts'
 import { alertTypeFrom, parseBrNumber } from './alert-input.ts'
+import { impactLabel, withPtLabels } from './labels-pt.ts'
 
 // Bot interativo do Dinheirama: escuta comandos no Telegram via long-polling (getUpdates)
 // e responde com analises sob demanda, reusando o motor de /api/* do servidor local.
@@ -51,7 +52,7 @@ async function handleAnalyze(chatId: number, ticker: string): Promise<void> {
     await sendTelegram(`⚠️ Falha ao analisar ${escapeHtml(ticker)} (status ${res.status}).`, chatId)
     return
   }
-  const d = await res.json() as any
+  const d = withPtLabels(await res.json() as any) as any
   const header = [
     `<b>📈 ${escapeHtml(d.ticker)}</b> (${d.assetClass}) — ${String(d.action).toUpperCase()} ${d.score}/100`,
     `Preço ${d.quote?.price?.toFixed?.(2) ?? 'N/A'} | RSI ${d.rsi?.toFixed?.(0) ?? 'N/A'} | risco ${d.risk}`,
@@ -71,10 +72,10 @@ async function handleResearch(chatId: number, ticker: string): Promise<void> {
   }
   const d = await res.json() as any
   const items = (d.items || []).slice(0, 6).map((it: any) =>
-    `• [${it.impact}] ${escapeHtml(String(it.title || '').slice(0, 140))}${it.url ? ` — ${escapeHtml(it.url)}` : ''}`
+    `• [${impactLabel(it.impact)}] ${escapeHtml(String(it.title || '').slice(0, 140))}${it.url ? ` — ${escapeHtml(it.url)}` : ''}`
   )
   const lines = [
-    `<b>🔎 Research ${escapeHtml(d.asset)}</b> — impacto ${d.impact?.label}/${d.impact?.score}`,
+    `<b>🔎 Research ${escapeHtml(d.asset)}</b> — impacto ${impactLabel(d.impact?.label)}/${d.impact?.score}`,
     escapeHtml(d.impact?.summary || ''),
     '',
     ...(items.length ? items : ['Sem sinais externos encontrados (configure FAST_NEWS_URL / MARKET_NEWS_FEEDS).']),

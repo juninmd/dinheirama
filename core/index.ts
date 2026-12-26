@@ -19,6 +19,7 @@ import {
   startAlertsCheckLoop
 } from './alerts-manager.ts'
 import { parseAlertInput } from './alert-input.ts'
+import { impactLabel, withPtLabels } from './labels-pt.ts'
 import { optimizePortfolio, simulateAsset } from './monte-carlo.ts'
 import type { AssetSeries, McAssetResult, McEngine, McPortfolioResult } from './monte-carlo.ts'
 import { MARKET_UNIVERSE } from './quant/universe.ts'
@@ -382,8 +383,9 @@ app.post('/api/analyze', async (c) => {
 
     // LLM + Monte Carlo são caros: análises do mesmo ativo em sequência (ou simultâneas) compartilham uma execução
     const { value: analysis } = await analysisCache.getOrLoad(`analysis:${ticker}:${asset.name}`, async () => {
-      const snapshot = await buildAssetSnapshot(asset)
-      if (!snapshot) return null
+      const raw = await buildAssetSnapshot(asset)
+      if (!raw) return null
+      const snapshot = withPtLabels(raw) // para os textos; a resposta devolve os códigos de `raw`
 
       const series = await fetchCloseSeries(ticker)
       const monteCarlo = series ? simulateAsset(series, { days: 21, sims: 5000 }) : null
@@ -453,8 +455,8 @@ app.post('/api/analyze', async (c) => {
         rsi: snapshot.rsi,
         score: snapshot.score,
         action: snapshot.action,
-        risk: snapshot.risk,
-        newsImpact: snapshot.newsImpact,
+        risk: raw.risk,
+        newsImpact: raw.newsImpact,
         signals: snapshot.signals,
         rationale: snapshot.rationale,
         analysis: aiResponse,
@@ -657,7 +659,7 @@ async function computePortfolio() {
     const monteCarlo = await runMonteCarloPortfolio(quotes.map(q => q.ticker), { days: 21, sims: 4000, engine: 'bootstrap' })
     log('info', 'Portfolio Monte Carlo', { available: monteCarlo !== null, assets: monteCarlo?.assets.length ?? 0 })
 
-    const ranked = [...quotes].sort((a, b) => b.score - a.score)
+    const ranked = [...quotes].sort((a, b) => b.score - a.score).map(withPtLabels)
     const mcLines = monteCarlo
       ? [monteCarlo.best.sharpe, monteCarlo.best.defensive].map(candidate => ({
           label: `Monte Carlo (${candidate.label})`,
@@ -1191,7 +1193,7 @@ function buildRationale(snapshot: Omit<AssetSnapshot, 'score' | 'action' | 'risk
   if (snapshot.rsi != null && snapshot.rsi > 70) rationale.push(`RSI ${snapshot.rsi.toFixed(0)} indica forte momentum de alta (leitura clássica: sobrecomprado; score legado, use com cautela).`)
   if (snapshot.historyChange > 8) rationale.push(`Alta de ${snapshot.historyChange.toFixed(1)}% em 30 dias (curto prazo tende a reverter; veja o score multifator).`)
   if (snapshot.historyChange < -8) rationale.push(`Queda de 30 dias em ${snapshot.historyChange.toFixed(1)}%; evitar faca caindo sem catalisador.`)
-  if (snapshot.newsImpact.label !== 'neutral') rationale.push(`Sinais externos com leitura ${snapshot.newsImpact.label}.`)
+  if (snapshot.newsImpact.label !== 'neutral') rationale.push(`Sinais externos com viés ${impactLabel(snapshot.newsImpact.label)}.`)
   if (snapshot.signals.length > 0) rationale.push(`${snapshot.signals.length} sinal(is) externo(s) para checar impacto.`)
   if (rationale.length === 0) rationale.push('Sem forte indicativo de momentum; manter em observação.')
   return rationale
@@ -1216,7 +1218,7 @@ function estimateNewsImpact(signals: MarketSignal[]): AssetSnapshot['newsImpact'
   const label: ImpactLabel = score > 1 ? 'bullish' : score < -1 ? 'bearish' : 'neutral'
   const summary = label === 'neutral'
     ? `${signals.length} sinal(is), sem viés textual forte.`
-    : `${signals.length} sinal(is), viés ${label} por termos de manchete.`
+    : `${signals.length} sinal(is), viés ${impactLabel(label)} por termos de manchete.`
 
   return { label, score, summary }
 }
