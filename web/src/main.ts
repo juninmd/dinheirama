@@ -61,8 +61,8 @@ theme.init()
 // ---- Navegação (lateral no desktop, barra inferior no celular) -----------------
 
 // no trilho de ícones (tablet) o rótulo some; na barra inferior ele sempre aparece
-function navLink(item: NavItem, className: string, labelClass = ''): HTMLAnchorElement {
-  return h('a', { class: className, href: pathFor(item.id), 'data-nav': item.id, title: item.label }, icon(item.icon, 20), h('span', { class: labelClass || null }, item.label))
+function navLink(item: NavItem, className: string, labelClass = '', label = item.label): HTMLAnchorElement {
+  return h('a', { class: className, href: pathFor(item.id), 'data-nav': item.id, title: item.label }, icon(item.icon, 20), h('span', { class: labelClass || null }, label))
 }
 
 const GROUP_TITLE =
@@ -78,7 +78,7 @@ function buildNavigation(): void {
   const bar = $('tab-bar')
   for (const id of MOBILE_PRIMARY) {
     const item = NAV.find(n => n.id === id)
-    if (item) bar.appendChild(navLink(item, 'tab-link'))
+    if (item) bar.appendChild(navLink(item, 'tab-link', '', item.short))
   }
   const more = h('button', { type: 'button', class: 'tab-link', id: 'more-btn', 'aria-haspopup': 'dialog', title: 'Mais ferramentas' }, icon('more', 20), h('span', null, 'Mais'))
   bar.appendChild(more)

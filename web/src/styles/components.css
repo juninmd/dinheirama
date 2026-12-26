@@ -45,6 +45,11 @@
     @apply min-h-[54px] rounded-lg px-[26px] text-base;
   }
 
+  /* Numa linha flex com texto longo o ícone encolhia até sumir. */
+  .icon {
+    @apply flex-none;
+  }
+
   .icon-btn {
     @apply inline-flex size-10 flex-none items-center justify-center rounded-md border border-line-strong bg-surface-2 text-fg-2 transition-colors max-phone:size-11 enabled:hover:bg-surface-3 enabled:hover:text-fg;
   }
@@ -126,7 +131,7 @@
 
   /* ---- Controle segmentado ---- */
   .segmented {
-    @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md border border-line bg-surface-2 p-[3px] [scrollbar-width:none];
+    @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md border border-line bg-surface-2 p-[3px] [scrollbar-width:none] max-phone:flex-wrap;
   }
 
   .segmented::-webkit-scrollbar {
@@ -134,7 +139,7 @@
   }
 
   .segmented-btn {
-    @apply inline-flex min-h-9 flex-none items-center gap-2 rounded-[9px] px-3.5 text-sm max-phone:min-h-11 font-semibold whitespace-nowrap text-fg-2 transition-colors hover:text-fg aria-checked:bg-seg aria-checked:text-fg aria-checked:shadow-sm aria-checked:ring-1 aria-checked:ring-line-strong aria-checked:ring-inset;
+    @apply inline-flex min-h-9 flex-none items-center justify-center gap-2 rounded-[9px] max-phone:flex-auto px-3.5 text-sm max-phone:min-h-11 font-semibold whitespace-nowrap text-fg-2 transition-colors hover:text-fg aria-checked:bg-seg aria-checked:text-fg aria-checked:shadow-sm aria-checked:ring-1 aria-checked:ring-line-strong aria-checked:ring-inset;
   }
 
   .segmented-compact .segmented-btn {
