@@ -18,4 +18,12 @@ describe('parseBrNumber (formulário de alertas)', () => {
     expect(parseBrNumber('')).toBeNull()
     expect(parseBrNumber('abc')).toBeNull()
   })
+  test('formatos que o Number() aceitaria são rejeitados', () => {
+    // Antes: "1e3" virava 1000, "0x10" virava 16 e "1.234,56.78" virava 1234.5678.
+    expect(parseBrNumber('1e3')).toBeNull()
+    expect(parseBrNumber('0x10')).toBeNull()
+    expect(parseBrNumber('1.234,56.78')).toBeNull()
+    expect(parseBrNumber('42,50,10')).toBeNull()
+    expect(parseBrNumber('+70.000')).toBe(70000)
+  })
 })
